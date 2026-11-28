@@ -9,7 +9,7 @@
   var KUNCI = new URLSearchParams(location.search).get('s') || '';
   if (!KUNCI) return;
 
-  var ASAL = location.origin;
+  var ASAL = 'https://langkatalk.my.id';
 
   function setMeta(nama, isi, prop) {
     var sel = prop ? 'meta[property="' + nama + '"]' : 'meta[name="' + nama + '"]';

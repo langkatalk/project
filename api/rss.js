@@ -2,7 +2,7 @@
 // Feed RSS 20 berita terbaru, untuk pembaca RSS dan layanan agregator.
 var SUPABASE_URL = 'https://wzobvwdsnhnuvcbtalpa.supabase.co';
 var PUBLISHABLE_KEY = 'sb_publishable__pEZvRbSE9HHDKTkpEXZMg_LXrH1GXl';
-var SITUS = 'https://langkatalk.vercel.app';
+var SITUS = 'https://langkatalk.my.id';
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {

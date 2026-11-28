@@ -2,7 +2,7 @@
 // Sitemap XML otomatis dari artikel yang sudah terbit, plus halaman statis.
 var SUPABASE_URL = 'https://wzobvwdsnhnuvcbtalpa.supabase.co';
 var PUBLISHABLE_KEY = 'sb_publishable__pEZvRbSE9HHDKTkpEXZMg_LXrH1GXl';
-var SITUS = 'https://langkatalk.vercel.app';
+var SITUS = 'https://langkatalk.my.id';
 var HALAMAN_STATIS = ['index.html', 'tentang.html', 'masthead.html', 'privasi.html', 'pedoman.html'];
 
 function esc(s) {

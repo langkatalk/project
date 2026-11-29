@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { getSupabase } from '../../lib/supabase';
 import AksesRedaksi from './AksesRedaksi';
 import { BreakingRedaksi, IklanRedaksi, HalamanLegalRedaksi } from './MenuLainnya';
+import { PengaturanSitus, KategoriRedaksi, ZonaPinRedaksi, NotifikasiRedaksi, ProfilSaya } from './MenuSistem';
 
 const LABEL_STATUS = {
   draf: 'Draf', draft: 'Draf', diajukan: 'Diajukan', disunting: 'Disunting',
@@ -328,7 +329,7 @@ function Log() {
 
 /* ---------- Pemilih isi menu ---------- */
 
-export default function IsiRedaksi({ tab, profil, kabarkan }) {
+export default function IsiRedaksi({ tab, profil, kabarkan, goTab, onProfilBaru }) {
   if (tab === 'naskah') return <Naskah profil={profil} kabarkan={kabarkan} />;
   if (tab === 'komentar') return <Komentar profil={profil} kabarkan={kabarkan} />;
   if (tab === 'log') return <Log />;
@@ -336,5 +337,10 @@ export default function IsiRedaksi({ tab, profil, kabarkan }) {
   if (tab === 'breaking') return <BreakingRedaksi kabarkan={kabarkan} />;
   if (tab === 'iklan') return <IklanRedaksi profil={profil} kabarkan={kabarkan} />;
   if (tab === 'halaman') return <HalamanLegalRedaksi profil={profil} kabarkan={kabarkan} />;
+  if (tab === 'pengaturan') return <PengaturanSitus kabarkan={kabarkan} />;
+  if (tab === 'kategori') return <KategoriRedaksi kabarkan={kabarkan} />;
+  if (tab === 'zona') return <ZonaPinRedaksi kabarkan={kabarkan} />;
+  if (tab === 'notifikasi') return <NotifikasiRedaksi profil={profil} goTab={goTab} />;
+  if (tab === 'profil') return <ProfilSaya profil={profil} kabarkan={kabarkan} onProfilBaru={onProfilBaru} />;
   return null;
 }

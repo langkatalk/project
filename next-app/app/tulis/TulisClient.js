@@ -844,6 +844,7 @@ export default function TulisClient() {
                 <select className="tl-pilih" aria-label="Warna teks" defaultValue="" disabled={kunciInput}
                   onChange={(e) => { if (e.target.value) perintah('foreColor', e.target.value); e.target.value = ''; }}>
                   <option value="">Warna</option>
+                  <option value="#000000">Hitam</option>
                   <option value="#161133">Navy</option>
                   <option value="#5A2FCF">Ungu Hulu</option>
                   <option value="#2D5CF0">Biru Wampu</option>

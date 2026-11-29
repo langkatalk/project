@@ -1,11 +1,15 @@
 'use client';
 
 // Beranda (sisi browser): chip kategori, daftar kartu, infinite scroll, suka, simpan, bagikan.
-// Perilaku dan struktur HTML meniru js/feed.js dan index.html versi lama.
+// Breaking, iklan, pencarian, dan komentar ada di folder components/.
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, Fragment } from 'react';
 import { getSupabase } from '../lib/supabase';
 import { terbitQuery, ambilFotoPenulis, tanggalIndo, UKURAN } from '../lib/berita';
+import BreakingSlider from './components/BreakingSlider';
+import AdSlot from './components/AdSlot';
+import Cari from './components/Cari';
+import Komentar from './components/Komentar';
 
 const REGEX_EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -132,6 +136,7 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori }) {
   const [form, setForm] = useState({ nama: '', email: '', err: '', busy: false });
   const [akun, setAkun] = useState(null); // null | 'tamu' | { inisial, foto }
   const [sosmed, setSosmed] = useState(null);
+  const [komenId, setKomenId] = useState(null); // id berita yang panel komentarnya terbuka
 
   // Nilai yang dibaca di dalam fungsi async (menghindari data lama)
   const filterRef = useRef('');
@@ -345,6 +350,7 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori }) {
             <small>Menghubungkan Cerita Langkat</small>
           </span>
         </a>
+        <Cari />
         <span id="headerAkun">
           {akun === 'tamu' && <a className="btn btn-utama btn-kecil" href="/redaksi">Masuk</a>}
           {akun && akun !== 'tamu' && (
@@ -374,24 +380,33 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori }) {
           ))}
       </nav>
 
+      <BreakingSlider />
+      <AdSlot slot="banner_atas" />
+      <AdSlot slot="google_atas" />
+
       <main className="lk-feed">
-        {items.map((a) => (
-          <Kartu
-            key={a.id}
-            a={a}
-            foto={peta[a.author_id]}
-            suka={disukai.has(a.id)}
-            simpan={disimpan.has(a.id)}
-            onSuka={() => tanganiSuka(a.id)}
-            onSimpan={() => toggleSimpan(a.id)}
-            onBagi={() => bagi(a)}
-            onKomen={() => tampilkan('Komentar akan aktif di batch berikutnya')}
-          />
+        {items.map((a, i) => (
+          <Fragment key={a.id}>
+            <Kartu
+              a={a}
+              foto={peta[a.author_id]}
+              suka={disukai.has(a.id)}
+              simpan={disimpan.has(a.id)}
+              onSuka={() => tanganiSuka(a.id)}
+              onSimpan={() => toggleSimpan(a.id)}
+              onBagi={() => bagi(a)}
+              onKomen={() => setKomenId(a.id)}
+            />
+            {filter !== '__simpan' && i === 3 && <AdSlot slot="feed_1" />}
+            {filter !== '__simpan' && i === 7 && <AdSlot slot="feed_google" />}
+            {filter !== '__simpan' && i === 11 && <AdSlot slot="feed_2" />}
+          </Fragment>
         ))}
       </main>
 
       <div ref={sentinelRef} className="lk-sentinel" aria-hidden="true" />
       <p className="lk-status" role="status">{memuat ? 'Memuat…' : status}</p>
+      <AdSlot slot="banner_bawah" />
 
       <footer className="lk-footer">
         <nav className="lk-sosmed" aria-label="Media sosial Langkatalk" hidden={!sosmed}>
@@ -458,6 +473,13 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori }) {
           </div>
         </form>
       </div>
+
+      {/* Panel komentar */}
+      <Komentar
+        id={komenId}
+        onTutup={() => setKomenId(null)}
+        onToast={tampilkan}
+      />
 
       <div className={'lk-toast' + (toast ? ' on' : '')} role="status">{toast}</div>
     </>

@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react';
 import { getSupabase } from '../../lib/supabase';
 import AksesRedaksi from './AksesRedaksi';
+import { BreakingRedaksi, IklanRedaksi, HalamanLegalRedaksi } from './MenuLainnya';
 
 const LABEL_STATUS = {
   draf: 'Draf', draft: 'Draf', diajukan: 'Diajukan', disunting: 'Disunting',
@@ -332,5 +333,8 @@ export default function IsiRedaksi({ tab, profil, kabarkan }) {
   if (tab === 'komentar') return <Komentar profil={profil} kabarkan={kabarkan} />;
   if (tab === 'log') return <Log />;
   if (tab === 'pengguna') return <AksesRedaksi profil={profil} kabarkan={kabarkan} />;
+  if (tab === 'breaking') return <BreakingRedaksi kabarkan={kabarkan} />;
+  if (tab === 'iklan') return <IklanRedaksi profil={profil} kabarkan={kabarkan} />;
+  if (tab === 'halaman') return <HalamanLegalRedaksi profil={profil} kabarkan={kabarkan} />;
   return null;
 }

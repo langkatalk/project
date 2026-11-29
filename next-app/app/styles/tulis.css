@@ -177,3 +177,11 @@
   .tl-tabel-ukuran { grid-template-columns: 1fr; }
   .tl-area { min-height: 260px; }
 }
+/* Perbaikan tinggi kotak pilihan di toolbar */
+.tl-pilih {
+  box-sizing: border-box;
+  height: 38px;
+  line-height: 1.2;
+  padding: 4px 8px;
+  max-width: 130px;
+}

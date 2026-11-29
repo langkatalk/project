@@ -124,7 +124,7 @@ function Kartu({ a, foto, suka, simpan, onSuka, onSimpan, onBagi, onKomen }) {
 }
 
 export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAwal = '' }) {
-  const [filter, setFilter] = useState(filterAwal); const filterRef = useRef(filterAwal);
+  const [filter, setFilter] = useState(filterAwal);
   const [items, setItems] = useState(awal);
   const [peta, setPeta] = useState(petaAwal);
   const [memuat, setMemuat] = useState(false);

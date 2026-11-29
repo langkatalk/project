@@ -320,7 +320,7 @@ export default function RedaksiClient() {
         </nav>
 
 <section className="rd-isi">
-    ['naskah', 'komentar', 'log', 'pengguna'].includes(aktif.id)
+  {['naskah', 'komentar', 'log', 'pengguna'].includes(aktif.id) ? (
     <IsiRedaksi tab={aktif.id} profil={profil} kabarkan={kabarkan} />
   ) : (
     <section className="rd-kotak">

@@ -291,9 +291,10 @@ export default function RedaksiClient() {
           <img src="/favicon.png" alt="" width={28} height={28} />
           <span><b>Ruang Redaksi</b><small>Langkatalk</small></span>
         </a>
-        <div className="rd-aksi-kanan">
-          <button type="button" className="btn btn-keluar btn-kecil" onClick={keluar}>Keluar</button>
-        </div>
+<div className="rd-aksi-kanan">
+  <a className="btn btn-utama btn-kecil" href="/tulis">+ Tulis</a>
+  <button type="button" className="btn btn-keluar btn-kecil" onClick={keluar}>Keluar</button>
+</div>
       </header>
 
       <main className="rd-app">

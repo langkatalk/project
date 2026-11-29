@@ -283,6 +283,7 @@ export default function RedaksiClient() {
   const aktif = menu.find((m) => m.id === tab) || menu[0];
   const peran = NAMA_PERAN[profil.role] || profil.role || 'Belum ada peran';
   const inisial = (profil.full_name || profil.username || '?').trim().charAt(0).toUpperCase();
+  m.push({ id: 'profil', nama: 'Profil Saya' });
 
   return (
     <>
@@ -320,8 +321,8 @@ export default function RedaksiClient() {
         </nav>
 
 <section className="rd-isi">
-  {['naskah', 'komentar', 'log', 'pengguna', 'breaking', 'iklan', 'halaman'].includes(aktif.id) ? (
-    <IsiRedaksi tab={aktif.id} profil={profil} kabarkan={kabarkan} />
+  {['naskah', 'komentar', 'log', 'pengguna', 'breaking', 'iklan', 'halaman', 'pengaturan', 'kategori', 'zona', 'notifikasi', 'profil'].includes(aktif.id) ? (
+    <IsiRedaksi tab={aktif.id} profil={profil} kabarkan={kabarkan} goTab={setTab} onProfilBaru={setProfil} />
   ) : (
     <section className="rd-kotak">
       <h2>{aktif.nama}</h2>

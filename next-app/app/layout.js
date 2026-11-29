@@ -2,6 +2,8 @@ import './styles/base.css';
 import './styles/feed.css';
 import './styles/filter.css';
 import './styles/siaga.css';
+import './styles/baca.css';
+import './styles/baca-tata.css';
 import './styles/beranda-inline.css';
 
 export const metadata = {

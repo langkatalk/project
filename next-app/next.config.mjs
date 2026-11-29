@@ -4,7 +4,6 @@ const nextConfig = {
   poweredByHeader: false,
   trailingSlash: false,
 
-  // Sama dengan vercel.json: /supabase/* diteruskan ke Supabase
   async rewrites() {
     return [
       {
@@ -14,7 +13,16 @@ const nextConfig = {
     ];
   },
 
-  // Header keamanan sama dengan vercel.json
+  // Link lama tetap jalan
+  async redirects() {
+    return [
+      { source: '/baca.html', has: [{ type: 'query', key: 's', value: '(?<slug>.+)' }], destination: '/baca/:slug', permanent: true },
+      { source: '/index.html', has: [{ type: 'query', key: 'kategori', value: '(?<nama>.+)' }], destination: '/kategori/:nama', permanent: true },
+      { source: '/index.html', destination: '/', permanent: true },
+      { source: '/baca.html', destination: '/', permanent: false },
+    ];
+  },
+
   async headers() {
     return [
       {

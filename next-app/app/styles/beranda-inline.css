@@ -1,0 +1,36 @@
+.lk-sosmed {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.lk-sosmed[hidden] { display: none !important; }
+.lk-sosmed-ikon {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--lk-teks);
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 12px rgba(95, 63, 200, 0.10);
+  transition: transform 150ms ease;
+}
+.lk-sosmed-ikon:hover { transform: translateY(-2px); }
+.lk-avatar {
+  width: 36px; height: 36px; border-radius: 999px; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 2px solid #fff; box-shadow: 0 4px 14px rgba(124, 58, 237, .25);
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #7c3aed, #2563eb, #06b6d4, #f59e0b);
+  color: #fff; font-weight: 800; font-size: 16px; text-decoration: none;
+}
+.lk-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lk-avatar-kosong { background: #E9E4FF; border-color: #E9E4FF; }
+#headerAkun { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.lk-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-right: 14px; }

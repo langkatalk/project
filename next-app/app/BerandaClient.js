@@ -10,6 +10,7 @@ import BreakingSlider from './components/BreakingSlider';
 import AdSlot from './components/AdSlot';
 import Cari from './components/Cari';
 import Komentar from './components/Komentar';
+import MenuHp from './components/MenuHp';
 
 const REGEX_EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -380,6 +381,8 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAw
           ))}
       </nav>
 
+        <MenuHp kategori={kategori} filter={filter} onPilih={pilihKategori} />
+        
       <BreakingSlider />
       <AdSlot slot="banner_atas" />
       <AdSlot slot="google_atas" />

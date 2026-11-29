@@ -972,3 +972,98 @@ export default function TulisClient() {
               <select value={relatedPilih} disabled={kunciInput} onChange={(e) => setRelatedPilih(e.target.value)}>
                 <option value="">Pilih berita…</option>
                 {terbitList.map((a) =>
+                  <option key={a.id} value={String(a.id)}>{a.title}</option>)}
+              </select>
+              <button type="button" className="btn btn-utama btn-kecil" disabled={kunciInput} onClick={tambahTerkait}>Tambah</button>
+            </div>
+            <div className="tl-chips">
+              {d.related_ids.map((id, i) => {
+                const a = terbitList.find((x) => String(x.id) === String(id));
+                return (
+                  <span key={id} className="tl-chip">{a ? a.title : 'Artikel #' + id}
+                    <button type="button" aria-label="Hapus" onClick={() => hapusTerkait(i)}>×</button>
+                  </span>
+                );
+              })}
+            </div>
+          </section>
+
+          {kolomPin && (
+            <section className="tl-kartu">
+              <h2>PIN (direktur)</h2>
+              <label className="tl-cek">
+                <input type="checkbox" checked={d.is_pin} disabled={kunciInput}
+                  onChange={(e) => set('is_pin', e.target.checked)} /> Jadikan PIN
+              </label>
+              <label className="tl-label">Jenis PIN
+                <select value={d.pin_kunci} disabled={kunciInput || !d.is_pin} onChange={(e) => set('pin_kunci', e.target.value)}>
+                  <option value="">Pilih jenis…</option>
+                  <option value="pembangunan">Pantau Pembangunan</option>
+                  <option value="laporan">Laporan Rakyat</option>
+                </select>
+              </label>
+            </section>
+          )}
+
+          <section className="tl-kartu">
+            <h2>Pengaturan</h2>
+            <label className="tl-cek">
+              <input type="checkbox" checked={d.allow_comment} disabled={kunciInput}
+                onChange={(e) => set('allow_comment', e.target.checked)} /> Izinkan komentar
+            </label>
+            <label className="tl-cek">
+              <input type="checkbox" checked={d.show_on_home} disabled={kunciInput}
+                onChange={(e) => set('show_on_home', e.target.checked)} /> Tampilkan di beranda
+            </label>
+            <p className="tl-info">Jadwal terbit dan hak jawab diatur redaksi saat penerbitan.</p>
+          </section>
+        </aside>
+      </main>
+
+      <div className="tl-bawah">
+        <span className="tl-info">{autosave}</span>
+        <div className="tl-tombol">
+          <button type="button" className="btn btn-tutup btn-kecil" onClick={bukaPratinjau} disabled={kunciInput}>Pratinjau</button>
+          <button type="button" className="btn btn-tutup btn-kecil" onClick={aksiSimpanDraf} disabled={kunciInput}>Simpan draf</button>
+          <button type="button" className="btn btn-utama btn-kecil" onClick={aksiAjukan} disabled={kunciInput}>Ajukan ke redaksi</button>
+        </div>
+      </div>
+
+      {modal === 'pratinjau' && (
+        <div className="tl-modal" onClick={(e) => { if (e.target === e.currentTarget) setModal(null); }}>
+          <div className="tl-modal-kartu">
+            <div className="tl-modal-atas">
+              <b>Pratinjau</b>
+              <button type="button" className="btn btn-tutup btn-kecil" onClick={() => setModal(null)}>Tutup</button>
+            </div>
+            <div dangerouslySetInnerHTML={{ __html: pratinjauHtml }} />
+          </div>
+        </div>
+      )}
+
+      {modal === 'bacajuga' && (
+        <div className="tl-modal" onClick={(e) => { if (e.target === e.currentTarget) setModal(null); }}>
+          <div className="tl-modal-kartu">
+            <div className="tl-modal-atas">
+              <b>Pilih berita untuk "Baca juga"</b>
+              <button type="button" className="btn btn-tutup btn-kecil" onClick={() => setModal(null)}>Tutup</button>
+            </div>
+            <div className="tl-bj-daftar">
+              {terbitList.length === 0 && <p className="tl-info">Belum ada berita terbit untuk ditautkan.</p>}
+              {terbitList.map((a) => (
+                <button key={a.id} type="button" className="tl-bj-item" onClick={() => pilihBacaJuga(a.id)}>
+                  {a.cover_url ? <img src={a.cover_url} alt="" loading="lazy" /> : <span className="tl-bj-kosong" />}
+                  <span>{a.title}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className={'tl-toast' + (toast.teks ? ' on ' + toast.jenis : '')} role="status" aria-live="polite">
+        {toast.teks}
+      </div>
+    </div>
+  );
+}

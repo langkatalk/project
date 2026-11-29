@@ -1,8 +1,82 @@
-export default function Beranda() {
+// app/page.js: beranda. Data awal dirender di server supaya mesin pencari langsung melihat isinya.
+
+import { getSupabase } from '../lib/supabase';
+import { terbitQuery, ambilFotoPenulis, KATEGORI_CADANGAN, UKURAN } from '../lib/berita';
+import BerandaClient from './BerandaClient';
+
+export const revalidate = 60; // halaman diperbarui maksimal tiap 60 detik
+
+const URL_SITUS = 'https://langkatalk.my.id';
+const DESKRIPSI = 'Portal berita investigasi, cerita lokal, dan jurnalisme sosial dari Langkat, Sumatera Utara.';
+
+export const metadata = {
+  title: 'Langkatalk – Menghubungkan Cerita Langkat',
+  description: DESKRIPSI,
+  alternates: {
+    canonical: URL_SITUS + '/',
+    types: { 'application/rss+xml': 'https://langkatalk.vercel.app/api/rss' },
+  },
+  robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
+  openGraph: {
+    title: 'Langkatalk – Menghubungkan Cerita Langkat',
+    description: DESKRIPSI,
+    url: URL_SITUS + '/',
+    siteName: 'Langkatalk',
+    locale: 'id_ID',
+    type: 'website',
+    images: [{ url: URL_SITUS + '/favicon.png' }],
+  },
+};
+
+async function ambilAwal() {
+  const sb = getSupabase();
+  if (!sb) return { berita: [], peta: {}, kategori: KATEGORI_CADANGAN };
+
+  const [b, k] = await Promise.all([
+    terbitQuery(sb).range(0, UKURAN - 1),
+    sb.from('categories').select('name').order('sort', { ascending: true }),
+  ]);
+
+  const berita = b.data || [];
+  const peta = await ambilFotoPenulis(sb, berita);
+  const kategori = !k.error && k.data && k.data.length
+    ? k.data.map((x) => x.name)
+    : KATEGORI_CADANGAN;
+
+  return { berita, peta, kategori };
+}
+
+export default async function Beranda() {
+  const { berita, peta, kategori } = await ambilAwal();
+
+  const dataTerstruktur = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': URL_SITUS + '/#situs',
+        url: URL_SITUS + '/',
+        name: 'Langkatalk',
+        description: DESKRIPSI,
+        inLanguage: 'id-ID',
+      },
+      {
+        '@type': 'Organization',
+        '@id': URL_SITUS + '/#organisasi',
+        name: 'Langkatalk',
+        url: URL_SITUS + '/',
+        logo: { '@type': 'ImageObject', url: URL_SITUS + '/favicon.png' },
+      },
+    ],
+  };
+
   return (
-    <main style={{ padding: '2rem', fontFamily: 'sans-serif' }}>
-      <h1>Langkatalk (Next.js)</h1>
-      <p>Batch 1 selesai: kerangka siap. Beranda asli akan dipindah di batch berikutnya.</p>
-    </main>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(dataTerstruktur) }}
+      />
+      <BerandaClient awal={berita} peta={peta} kategori={kategori} />
+    </>
   );
 }

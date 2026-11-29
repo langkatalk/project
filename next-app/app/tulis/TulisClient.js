@@ -826,7 +826,7 @@ export default function TulisClient() {
                 <span className="tl-sep" />
                 <select className="tl-pilih" aria-label="Jenis paragraf" defaultValue="" disabled={kunciInput}
                   onChange={pilihBlok}>
-                  <option value="">Paragraf</option>
+                  <option value="P">Paragraf</option>
                   <option value="H1">Judul 1</option>
                   <option value="H2">Judul 2</option>
                   <option value="H3">Judul 3</option>
@@ -881,7 +881,7 @@ export default function TulisClient() {
               <div className="tl-baris">
                 <button type="button" className="tl-btn" title="Sisipkan tautan" aria-label="Sisipkan tautan" onMouseDown={cegahFokus} onClick={() => aksiToolbar('link')} disabled={kunciInput}><Ikon nama="tautan" /></button>
                 <button type="button" className="tl-btn" title="Gambar dari alamat (wajib ada keterangan)" aria-label="Gambar" onMouseDown={cegahFokus} onClick={() => aksiToolbar('gambar')} disabled={kunciInput}><Ikon nama="gambar" /></button>
-                <button type="button" className="tl-btn" title="Sisipkan Baca juga" aria-label="Baca juga" onMouseDown={cegahFokus} onClick={() => setModal('bacajuga')} disabled={kunciInput}><Ikon nama="koran" /></button>
+                <button type="button" className="tl-btn" title="Sisipkan Baca juga" aria-label="Baca juga" onMouseDown={cegahFokus} onClick={() => setModal('bacajuga')} disabled={kunciInput}><Ikon nama="koran" /><span className="tl-btn-label">Baca juga</span></button>
                 <button type="button" className="tl-btn" title="Tabel" aria-label="Tabel" onMouseDown={cegahFokus} onClick={() => aksiToolbar('tabel')} disabled={kunciInput}><Ikon nama="tabel" /></button>
                 <button type="button" className="tl-btn" title="Video (YouTube, TikTok, Instagram, Facebook)" aria-label="Video" onMouseDown={cegahFokus} onClick={() => aksiToolbar('video')} disabled={kunciInput}><Ikon nama="video" /></button>
                 <span className="tl-sep" />

@@ -5,6 +5,7 @@
 import '../styles/dashboard.css';
 import { useEffect, useState } from 'react';
 import { getSupabase } from '../../lib/supabase';
+import IsiRedaksi from './IsiRedaksi';
 
 const REGEX_EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const NAMA_PERAN = {
@@ -317,12 +318,16 @@ export default function RedaksiClient() {
           ))}
         </nav>
 
-        <section className="rd-isi">
-          <section className="rd-kotak">
-            <h2>{aktif.nama}</h2>
-            <p className="rd-kotak-kosong">Menu ini sedang dipindah ke versi baru dan akan tersedia di tahap berikutnya.</p>
-          </section>
-        </section>
+<section className="rd-isi">
+  {['naskah', 'komentar', 'log'].includes(aktif.id) ? (
+    <IsiRedaksi tab={aktif.id} profil={profil} kabarkan={kabarkan} />
+  ) : (
+    <section className="rd-kotak">
+      <h2>{aktif.nama}</h2>
+      <p className="rd-kotak-kosong">Menu ini sedang dipindah ke versi baru dan akan tersedia di tahap berikutnya.</p>
+    </section>
+  )}
+</section>
       </main>
 
       <div className={'lk-toast' + (toast ? ' on' : '')} role="status">{toast}</div>

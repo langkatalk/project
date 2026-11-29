@@ -123,8 +123,8 @@ function Kartu({ a, foto, suka, simpan, onSuka, onSimpan, onBagi, onKomen }) {
   );
 }
 
-export default function BerandaClient({ awal, peta: petaAwal, kategori }) {
-  const [filter, setFilter] = useState('');
+export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAwal = '' }) {
+  const [filter, setFilter] = useState(filterAwal); const filterRef = useRef(filterAwal);
   const [items, setItems] = useState(awal);
   const [peta, setPeta] = useState(petaAwal);
   const [memuat, setMemuat] = useState(false);
@@ -139,7 +139,7 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori }) {
   const [komenId, setKomenId] = useState(null); // id berita yang panel komentarnya terbuka
 
   // Nilai yang dibaca di dalam fungsi async (menghindari data lama)
-  const filterRef = useRef('');
+  const filterRef = useRef(filterAwal);
   const dariRef = useRef(awal.length);
   const selesaiRef = useRef(awal.length < UKURAN);
   const memuatRef = useRef(false);

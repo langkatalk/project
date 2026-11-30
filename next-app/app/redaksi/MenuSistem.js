@@ -292,7 +292,7 @@ function KartuPin({ p, i, jumlah, kabarkan, muat }) {
     <article className="rd-baris">
       <div className="rd-akses-atas">
         <div className="rd-pin-gambar">
-{p.gambar_url ? <img src={p.gambar_url} alt="" style={{ width: 120, height: 60, objectFit: 'cover', borderRadius: 10 }} /> :
+          {p.gambar_url ? <img src={p.gambar_url} alt="" style={{ width: 120, height: 60, objectFit: 'cover', borderRadius: 10 }} /> : <span className="rd-baris-meta">Tanpa gambar</span>}
         </div>
         <div className="rd-akses-info">
           <p className="rd-baris-judul">{p.judul || p.kunci}</p>

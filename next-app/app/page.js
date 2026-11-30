@@ -2,9 +2,11 @@
 
 import { getSupabase } from '../lib/supabase';
 import { terbitQuery, ambilFotoPenulis, KATEGORI_CADANGAN, UKURAN } from '../lib/berita';
+import { getZona } from '../lib/zona';
 import BerandaClient from './BerandaClient';
+import ZonaPin from './components/ZonaPin';
 
-export const revalidate = 60; // halaman diperbarui maksimal tiap 60 detik
+export const revalidate = 60;
 
 const URL_SITUS = 'https://langkatalk.my.id';
 const DESKRIPSI = 'Portal berita investigasi, cerita lokal, dan jurnalisme sosial dari Langkat, Sumatera Utara.';
@@ -47,7 +49,7 @@ async function ambilAwal() {
 }
 
 export default async function Beranda() {
-  const { berita, peta, kategori } = await ambilAwal();
+  const [{ berita, peta, kategori }, zona] = await Promise.all([ambilAwal(), getZona()]);
 
   const dataTerstruktur = {
     '@context': 'https://schema.org',
@@ -76,7 +78,12 @@ export default async function Beranda() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(dataTerstruktur) }}
       />
-      <BerandaClient awal={berita} peta={peta} kategori={kategori} />
+      <BerandaClient
+        awal={berita}
+        peta={peta}
+        kategori={kategori}
+        zona={<ZonaPin pin={zona.pin} artikel={zona.artikel} />}
+      />
     </>
   );
 }

@@ -48,11 +48,11 @@ function Kartu({ p, a }) {
   );
 }
 
-// Kartu langsung berada di dalam #zonaPin, sesuai struktur CSS yang lama
+// Memakai kelas lk-zona-pin dari siaga.css (grid 1, 2, dan 3 kolom sesuai layar)
 export default function ZonaPin({ pin, artikel, siaga }) {
   if (!pin || !pin.length) return null;
   return (
-    <div id="zonaPin" className="pc-grid" aria-label="Zona PIN">
+    <div id="zonaPin" className="lk-zona-pin" aria-label="Zona PIN">
       {pin.map((p) => {
         if (p.kunci === 'cuaca') return siaga ? <KartuCuaca key={p.kunci} siaga={siaga} /> : null;
         return <Kartu key={p.kunci} p={p} a={artikel[p.kunci] || null} />;

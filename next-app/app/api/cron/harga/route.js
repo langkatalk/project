@@ -9,7 +9,6 @@ const KOMODITAS = [
   'Daging Ayam Ras', 'Telur Ayam Ras', 'Cabai Rawit Merah', 'Bawang Merah',
   'Gula Pasir', 'Daging Sapi',
 ];
-const KODE_SUMUT = '12';
 const PROVINSI = 'Sumatera Utara';
 const SUMBER = 'Bapanas / PIHPS via API Indonesia';
 
@@ -30,7 +29,7 @@ async function cariBulan(komoditas, apiKey, periode) {
   const q = new URLSearchParams({
     tingkat: 'konsumen',
     wilayah: 'provinsi',
-    provinsi: KODE_SUMUT,
+    provinsi: 'sumatera utara',
     komoditas: komoditas.toLowerCase(),
     dari: periode,
     sampai: periode,
@@ -44,23 +43,22 @@ async function cariBulan(komoditas, apiKey, periode) {
   const j = await r.json();
   if (!j.success) throw new Error('Respons tidak sukses');
   const cocok = (j.data || []).filter(
-    (x) => String(x.kode_provinsi) === KODE_SUMUT || /sumatera utara/i.test(x.provinsi || ''),
+    (x) => String(x.kode_provinsi) === '12' || /sumatera utara/i.test(x.provinsi || ''),
   );
   return cocok[0] || null;
 }
 
 async function ambilHarga(komoditas, apiKey) {
-  let x = await cariBulan(komoditas, apiKey, bulan(0));
-  if (!x) x = await cariBulan(komoditas, apiKey, bulan(-1));
-  if (!x) throw new Error('Data bulan ini dan bulan lalu belum tersedia');
-  return { harga: x.harga, tanggal: x.tanggal, satuan: null };
+  for (const g of [0, -1, -2, -3]) {
+    const x = await cariBulan(komoditas, apiKey, bulan(g));
+    if (x) return { harga: x.harga, tanggal: x.tanggal, satuan: null };
+  }
+  throw new Error('Data 4 bulan terakhir belum tersedia untuk Sumatera Utara');
 }
 
-// Pekerjaan utama, dijalankan di belakang layar setelah respons 202 dikirim.
 async function jalankanJob(apiKey) {
   const db = sb();
 
-  // Catat mulai. Kalau gagal, job tetap jalan, tapi error dicatat ke log Vercel.
   let idCatat = null;
   const { data: catat, error: errMulai } = await db
     .from('cron_runs')

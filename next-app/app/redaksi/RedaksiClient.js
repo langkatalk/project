@@ -38,6 +38,7 @@ function menuUntuk(r) {
       { id: 'halaman', nama: 'Halaman Legal' },
     );
   }
+    m.push({ id: 'profil', nama: 'Profil Saya' });  
   return m;
 }
 
@@ -283,7 +284,6 @@ export default function RedaksiClient() {
   const aktif = menu.find((m) => m.id === tab) || menu[0];
   const peran = NAMA_PERAN[profil.role] || profil.role || 'Belum ada peran';
   const inisial = (profil.full_name || profil.username || '?').trim().charAt(0).toUpperCase();
-  m.push({ id: 'profil', nama: 'Profil Saya' });
 
   return (
     <>

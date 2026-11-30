@@ -56,6 +56,29 @@ async function ambilHarga(komoditas, apiKey) {
   throw new Error('Data 4 bulan terakhir belum tersedia untuk Sumatera Utara');
 }
 
+// Pengecekan sementara: daftar provinsi yang ada datanya untuk satu komoditas
+async function cekProvinsi(apiKey) {
+  try {
+    const q = new URLSearchParams({
+      tingkat: 'konsumen',
+      wilayah: 'provinsi',
+      komoditas: 'beras premium',
+      dari: bulan(-3),
+      sampai: bulan(0),
+      limit: '50',
+    });
+    const r = await fetch(BASE_URL + '?' + q.toString(), {
+      headers: { [NAMA_HEADER_KEY]: apiKey },
+      cache: 'no-store',
+    });
+    const j = await r.json();
+    const nama = [...new Set((j.data || []).map((x) => x.provinsi))];
+    return { status: r.status, total: j.meta && j.meta.total, provinsi: nama.slice(0, 40) };
+  } catch (e) {
+    return { error: e.message };
+  }
+}
+
 async function jalankanJob(apiKey) {
   const db = sb();
 
@@ -114,7 +137,8 @@ async function jalankanJob(apiKey) {
       if (error) throw new Error('Simpan draf gagal: ' + error.message);
     }
 
-    await catatSelesai('berhasil', { tersimpan: draf.length, gagal });
+    const debug = await cekProvinsi(apiKey);
+    await catatSelesai('berhasil', { tersimpan: draf.length, gagal, debug });
     console.log('[cron harga] selesai: tersimpan', draf.length, 'gagal', gagal.length);
   } catch (e) {
     console.error('[cron harga] gagal:', e.message);

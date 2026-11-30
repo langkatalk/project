@@ -34,7 +34,7 @@
   display: inline-flex;
   gap: 28px;
   white-space: nowrap;
-  animation: hgGeser 45s linear infinite;
+  animation: hgGeser 240s linear infinite;
   will-change: transform;
 }
 .hg-ticker:hover .hg-jalur { animation-play-state: paused; }

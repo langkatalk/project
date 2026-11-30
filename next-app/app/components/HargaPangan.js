@@ -1,4 +1,4 @@
-// Tulisan berjalan dan kartu harga pangan (sisi server)
+// Tulisan berjalan dan kartu harga sembako (sisi server)
 
 import '../styles/harga.css';
 
@@ -27,16 +27,16 @@ export function TickerHarga({ items }) {
   if (!urut.length) return null;
   const dua = [...urut, ...urut];
   return (
-    <div className="hg-ticker" aria-label="Harga pangan terbaru Sumatera Utara">
-      <div className="hg-label">HARGA SUMUT</div>
+    <div className="hg-ticker" aria-label="Harga sembako Sumatera Utara">
+      <div className="hg-label">HARGA SEMBAKO SUMUT</div>
       <div className="hg-lintasan">
         <div className="hg-jalur">
           {dua.map((x, i) => {
             const s = selisih(x.harga, x.harga_sebelumnya);
             return (
-              <span key={i} className="hg-item">
+              <a key={i} className="hg-item" href="#kartu-harga">
                 {x.komoditas} <b>{rupiah(x.harga)}</b>/{x.satuan} <em className={'hg-' + s.arah}>{s.teks}</em>
-              </span>
+              </a>
             );
           })}
         </div>
@@ -49,10 +49,10 @@ export function KartuHarga({ items, tanggal }) {
   const urut = (items || []).filter((x) => x.harga);
   if (!urut.length) return null;
   return (
-    <div className="pc-card pc-pin pin-besar hg-kartu">
+    <div id="kartu-harga" className="pc-card pc-pin pin-besar hg-kartu">
       <div className="hg-kartu-atas">
         <span className="pin-badge">PIN OLEH REDAKSI</span>
-        <p className="pc-label">HARGA PANGAN SUMUT</p>
+        <p className="pc-label">HARGA SEMBAKO SUMUT</p>
         <p className="pc-sub">
           Rata-rata harga tingkat provinsi{tanggal ? ' per ' + tgl(tanggal) : ''}
         </p>

@@ -56,11 +56,29 @@ async function ambilHarga(komoditas, apiKey) {
   return { harga: x.harga, tanggal: x.tanggal, satuan: null };
 }
 
-// Pekerjaan utama. Dijalankan di belakang layar setelah respons 202 dikirim.
+// Pekerjaan utama, dijalankan di belakang layar setelah respons 202 dikirim.
 async function jalankanJob(apiKey) {
   const db = sb();
-  const { data: catat } = await db.from('cron_runs')
-    .insert({ job: 'harga', status: 'berjalan' }).select('id').single();
+
+  // Catat mulai. Kalau gagal, job tetap jalan, tapi error dicatat ke log Vercel.
+  let idCatat = null;
+  const { data: catat, error: errMulai } = await db
+    .from('cron_runs')
+    .insert({ job: 'harga', status: 'berjalan' })
+    .select('id')
+    .single();
+  if (errMulai) console.error('[cron harga] gagal mencatat mulai:', errMulai.message);
+  else idCatat = catat.id;
+
+  async function catatSelesai(status, ringkasan) {
+    if (!idCatat) return;
+    const { error } = await db.from('cron_runs').update({
+      status,
+      selesai_at: new Date().toISOString(),
+      ringkasan,
+    }).eq('id', idCatat);
+    if (error) console.error('[cron harga] gagal mencatat selesai:', error.message);
+  }
 
   try {
     const hasil = await Promise.allSettled(
@@ -95,20 +113,14 @@ async function jalankanJob(apiKey) {
           sumber: SUMBER,
         })),
       );
-      if (error) throw new Error(error.message);
+      if (error) throw new Error('Simpan draf gagal: ' + error.message);
     }
 
-    await db.from('cron_runs').update({
-      status: 'berhasil',
-      selesai_at: new Date().toISOString(),
-      ringkasan: { tersimpan: draf.length, gagal },
-    }).eq('id', catat.id);
+    await catatSelesai('berhasil', { tersimpan: draf.length, gagal });
+    console.log('[cron harga] selesai: tersimpan', draf.length, 'gagal', gagal.length);
   } catch (e) {
-    await db.from('cron_runs').update({
-      status: 'gagal',
-      selesai_at: new Date().toISOString(),
-      ringkasan: { pesan: e.message },
-    }).eq('id', catat.id);
+    console.error('[cron harga] gagal:', e.message);
+    await catatSelesai('gagal', { pesan: e.message });
   }
 }
 

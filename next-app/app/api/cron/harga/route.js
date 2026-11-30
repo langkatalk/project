@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
 export const dynamic = 'force-dynamic';
@@ -16,11 +16,14 @@ const SUMBER = 'Bapanas / PIHPS via API Indonesia';
 const BASE_URL = 'https://use.apiindonesia.id/api/v1/harga-pangan/harga';
 const NAMA_HEADER_KEY = 'x-api-key';
 
-// Bulan dalam format YYYY-MM menurut waktu Jakarta, geser sejumlah bulan
 function bulan(geser) {
   const d = new Date(Date.now() + 7 * 3600 * 1000);
   d.setUTCMonth(d.getUTCMonth() + geser);
   return d.toISOString().slice(0, 7);
+}
+
+function sb() {
+  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 }
 
 async function cariBulan(komoditas, apiKey, periode) {
@@ -46,12 +49,67 @@ async function cariBulan(komoditas, apiKey, periode) {
   return cocok[0] || null;
 }
 
-// Data bulanan: coba bulan ini, kalau belum terbit pakai bulan lalu
 async function ambilHarga(komoditas, apiKey) {
   let x = await cariBulan(komoditas, apiKey, bulan(0));
   if (!x) x = await cariBulan(komoditas, apiKey, bulan(-1));
   if (!x) throw new Error('Data bulan ini dan bulan lalu belum tersedia');
   return { harga: x.harga, tanggal: x.tanggal, satuan: null };
+}
+
+// Pekerjaan utama. Dijalankan di belakang layar setelah respons 202 dikirim.
+async function jalankanJob(apiKey) {
+  const db = sb();
+  const { data: catat } = await db.from('cron_runs')
+    .insert({ job: 'harga', status: 'berjalan' }).select('id').single();
+
+  try {
+    const hasil = await Promise.allSettled(
+      KOMODITAS.map((k) => ambilHarga(k, apiKey).then((h) => ({ k, h }))),
+    );
+
+    const draf = [];
+    const gagal = [];
+    hasil.forEach((r, i) => {
+      if (r.status === 'fulfilled') {
+        const { k, h } = r.value;
+        draf.push({
+          komoditas: k,
+          harga: h.harga,
+          satuan: h.satuan,
+          tanggal: h.tanggal,
+          sumber: SUMBER,
+          status: 'DRAFT',
+        });
+      } else {
+        gagal.push({ komoditas: KOMODITAS[i], pesan: r.reason && r.reason.message });
+      }
+    });
+
+    if (draf.length) {
+      const { error } = await db.from('notifikasi_redaksi').insert(
+        draf.map((d) => ({
+          jenis: 'harga',
+          status: 'DRAFT',
+          judul: 'Harga ' + d.komoditas + ' – ' + PROVINSI + ' (' + d.tanggal + ')',
+          isi: d,
+          sumber: SUMBER,
+        })),
+      );
+      if (error) throw new Error(error.message);
+    }
+
+    await db.from('cron_runs').update({
+      status: 'berhasil',
+      selesai_at: new Date().toISOString(),
+      ringkasan: { tersimpan: draf.length, gagal },
+    }).eq('id', catat.id);
+  } catch (e) {
+    await db.from('cron_runs').update({
+      status: 'gagal',
+      selesai_at: new Date().toISOString(),
+      ringkasan: { pesan: e.message },
+    }).eq('id', catat.id);
+  }
 }
 
 export async function GET(request) {
@@ -66,42 +124,7 @@ export async function GET(request) {
     return NextResponse.json({ ok: false, pesan: 'API_INDONESIA_KEY belum diatur' }, { status: 500 });
   }
 
-  const draf = [];
-  const gagal = [];
-  for (const k of KOMODITAS) {
-    try {
-      const h = await ambilHarga(k, apiKey);
-      draf.push({
-        komoditas: k,
-        harga: h.harga,
-        satuan: h.satuan,
-        tanggal: h.tanggal,
-        sumber: SUMBER,
-        status: 'DRAFT',
-      });
-    } catch (e) {
-      gagal.push({ komoditas: k, pesan: e.message });
-    }
-  }
+  after(() => jalankanJob(apiKey));
 
-  if (draf.length) {
-    const sb = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY,
-    );
-    const { error } = await sb.from('notifikasi_redaksi').insert(
-      draf.map((d) => ({
-        jenis: 'harga',
-        status: 'DRAFT',
-        judul: 'Harga ' + d.komoditas + ' – ' + PROVINSI + ' (' + d.tanggal + ')',
-        isi: d,
-        sumber: SUMBER,
-      })),
-    );
-    if (error) {
-      return NextResponse.json({ ok: false, pesan: error.message }, { status: 500 });
-    }
-  }
-
-  return NextResponse.json({ ok: true, tersimpan: draf.length, gagal });
+  return NextResponse.json({ ok: true, pesan: 'Job harga dimulai. Hasil dicatat di cron_runs.' }, { status: 202 });
 }

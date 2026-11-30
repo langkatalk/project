@@ -48,16 +48,15 @@ function Kartu({ p, a }) {
   );
 }
 
+// Kartu langsung berada di dalam #zonaPin, sesuai struktur CSS yang lama
 export default function ZonaPin({ pin, artikel, siaga }) {
   if (!pin || !pin.length) return null;
   return (
-    <section className="zona-pin" aria-label="Zona PIN">
-      <div className="pc-grid">
-        {pin.map((p) => {
-          if (p.kunci === 'cuaca') return siaga ? <KartuCuaca key={p.kunci} siaga={siaga} /> : null;
-          return <Kartu key={p.kunci} p={p} a={artikel[p.kunci] || null} />;
-        })}
-      </div>
-    </section>
+    <div id="zonaPin" className="pc-grid" aria-label="Zona PIN">
+      {pin.map((p) => {
+        if (p.kunci === 'cuaca') return siaga ? <KartuCuaca key={p.kunci} siaga={siaga} /> : null;
+        return <Kartu key={p.kunci} p={p} a={artikel[p.kunci] || null} />;
+      })}
+    </div>
   );
 }

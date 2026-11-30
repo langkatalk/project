@@ -49,7 +49,6 @@ function Kartu({ p, a }) {
   );
 }
 
-// Memakai kelas lk-zona-pin dari siaga.css (grid 1, 2, dan 3 kolom sesuai layar)
 export default function ZonaPin({ pin, artikel, siaga, harga }) {
   if (!pin || !pin.length) return null;
   return (

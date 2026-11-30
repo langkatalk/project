@@ -1,5 +1,5 @@
 // lib/zona.js
-// Data Zona PIN untuk beranda: PIN aktif dari pengaturan, dan artikel yang ditandai PIN.
+// Data Zona PIN untuk beranda: PIN aktif dari pengaturan (termasuk Pantau Cuaca), dan artikel yang ditandai PIN.
 
 import { getSupabase } from './supabase';
 
@@ -21,9 +21,8 @@ export async function getZona() {
   ]);
 
   const sekarang = new Date();
-  // Kartu cuaca belum ada di versi ini (menunggu halaman Pantau Cuaca)
   const pin = (p.data || []).filter((x) =>
-    x.kunci !== 'cuaca' && x.aktif && (!x.berakhir_at || new Date(x.berakhir_at) > sekarang));
+    x.aktif && (!x.berakhir_at || new Date(x.berakhir_at) > sekarang));
 
   const artikel = {};
   (a.data || []).forEach((x) => {

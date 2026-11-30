@@ -1,4 +1,4 @@
-// Tulisan berjalan dan kartu harga sembako (sisi server)
+// Tulisan berjalan dan isi kartu harga sembako (sisi server)
 
 import '../styles/harga.css';
 
@@ -34,7 +34,7 @@ export function TickerHarga({ items }) {
           {dua.map((x, i) => {
             const s = selisih(x.harga, x.harga_sebelumnya);
             return (
-              <a key={i} className="hg-item" href="#kartu-harga">
+              <a key={i} className="hg-item" href="#zonaPin">
                 {x.komoditas} <b>{rupiah(x.harga)}</b>/{x.satuan} <em className={'hg-' + s.arah}>{s.teks}</em>
               </a>
             );
@@ -45,19 +45,39 @@ export function TickerHarga({ items }) {
   );
 }
 
-export function KartuHarga({ items, tanggal }) {
-  const urut = (items || []).filter((x) => x.harga);
-  if (!urut.length) return null;
+// Isi ringkas untuk kartu PIN (tampil di grid)
+export function RingkasHarga({ items, tanggal }) {
+  const tiga = (items || []).filter((x) => x.harga).slice(0, 3);
   return (
-    <div id="kartu-harga" className="pc-card pc-pin pin-besar hg-kartu">
-      <div className="hg-kartu-atas">
-        <span className="pin-badge">PIN OLEH REDAKSI</span>
-        <p className="pc-label">HARGA SEMBAKO SUMUT</p>
-        <p className="pc-sub">
-          Rata-rata harga tingkat provinsi{tanggal ? ' per ' + tgl(tanggal) : ''}
-        </p>
+    <>
+      <div className="pk-gambar pk-gambar-harga">
+        <span className="pk-badge">PIN OLEH REDAKSI</span>
+        <span className="pk-harga-ikon" aria-hidden="true">Rp</span>
       </div>
+      <div className="pk-teks">
+        <p className="pk-label">HARGA SEMBAKO SUMUT</p>
+        <div className="pk-mini">
+          {tiga.map((x) => (
+            <span key={x.variant_id}>
+              <span>{x.komoditas}</span>
+              <b>{rupiah(x.harga)}</b>
+            </span>
+          ))}
+        </div>
+        <p className="pk-sub">{tanggal ? 'Per ' + tgl(tanggal) + '. ' : ''}Klik untuk lihat semua</p>
+      </div>
+    </>
+  );
+}
 
+// Isi pop-up: semua komoditas
+export function DetailHarga({ items, tanggal }) {
+  const urut = (items || []).filter((x) => x.harga);
+  return (
+    <div className="pk-detail">
+      <p className="pk-detail-label">HARGA SEMBAKO SUMUT</p>
+      <h2 className="pk-detail-judul">Rata-rata harga provinsi</h2>
+      {tanggal && <p>Per {tgl(tanggal)}</p>}
       <div className="hg-daftar">
         {urut.map((x) => {
           const s = selisih(x.harga, x.harga_sebelumnya);
@@ -71,7 +91,6 @@ export function KartuHarga({ items, tanggal }) {
           );
         })}
       </div>
-
       <div className="hg-edukasi">
         <p>
           Ini rata-rata harga tingkat provinsi. Untuk melihat harga per kabupaten dan kota,

@@ -124,7 +124,7 @@ function Kartu({ a, foto, suka, simpan, onSuka, onSimpan, onBagi, onKomen }) {
   );
 }
 
-export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAwal = '' }) {
+export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAwal = '', zona = null }) {
   const [filter, setFilter] = useState(filterAwal);
   const [items, setItems] = useState(awal);
   const [peta, setPeta] = useState(petaAwal);
@@ -384,6 +384,7 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAw
         <MenuHp kategori={kategori} filter={filter} onPilih={pilihKategori} />
         
       <BreakingSlider />
+      <div hidden={filter !== ''}>{zona}</div>
       <AdSlot slot="banner_atas" />
       <AdSlot slot="google_atas" />
 

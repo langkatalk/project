@@ -1,5 +1,29 @@
 // Zona PIN di beranda (sisi server, supaya langsung tampil)
 
+import { tertinggi, kondisi, LABEL } from '../../lib/siaga';
+import IlustrasiCuaca from './IlustrasiCuaca';
+
+function KartuCuaca({ siaga }) {
+  const t = tertinggi(siaga.kecamatan);
+  const k = kondisi(siaga);
+  const pertama = siaga.kecamatan.find((x) => x.peringatan && x.peringatan.length);
+  const sub = pertama ? pertama.peringatan[0].judul : 'Tidak ada peringatan dini untuk Kabupaten Langkat';
+
+  return (
+    <a className={'pc-card pc-pin pc-cuaca pc-' + t} href="/pantau-cuaca">
+      <div className="pin-gambar pc-gambar">
+        <IlustrasiCuaca k={k} />
+        <span className="pin-badge">PIN OLEH REDAKSI</span>
+      </div>
+      <div className="pin-teks">
+        <p className="pc-label">PANTAU CUACA LANGKAT</p>
+        <h3 className="pin-judul pc-status">{LABEL[t]}</h3>
+        <p className="pc-sub">{sub}</p>
+      </div>
+    </a>
+  );
+}
+
 function Kartu({ p, a }) {
   const tujuan = p.tujuan || (a ? '/baca/' + encodeURIComponent(a.slug || a.id) : '#');
   const gambar = p.gambar_url || (a && a.cover_url) || '';
@@ -24,14 +48,15 @@ function Kartu({ p, a }) {
   );
 }
 
-export default function ZonaPin({ pin, artikel }) {
+export default function ZonaPin({ pin, artikel, siaga }) {
   if (!pin || !pin.length) return null;
   return (
     <section className="zona-pin" aria-label="Zona PIN">
       <div className="pc-grid">
-        {pin.map((p) => (
-          <Kartu key={p.kunci} p={p} a={artikel[p.kunci] || null} />
-        ))}
+        {pin.map((p) => {
+          if (p.kunci === 'cuaca') return siaga ? <KartuCuaca key={p.kunci} siaga={siaga} /> : null;
+          return <Kartu key={p.kunci} p={p} a={artikel[p.kunci] || null} />;
+        })}
       </div>
     </section>
   );

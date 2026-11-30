@@ -4,8 +4,10 @@ import { getSupabase } from '../lib/supabase';
 import { terbitQuery, ambilFotoPenulis, KATEGORI_CADANGAN, UKURAN } from '../lib/berita';
 import { getZona } from '../lib/zona';
 import { getSiaga } from '../lib/siaga';
+import { getHarga } from '../lib/harga';
 import BerandaClient from './BerandaClient';
 import ZonaPin from './components/ZonaPin';
+import { TickerHarga } from './components/HargaPangan';
 
 export const revalidate = 60;
 
@@ -50,7 +52,9 @@ async function ambilAwal() {
 }
 
 export default async function Beranda() {
-  const [{ berita, peta, kategori }, zona, siaga] = await Promise.all([ambilAwal(), getZona(), getSiaga()]);
+  const [{ berita, peta, kategori }, zona, siaga, harga] = await Promise.all([
+    ambilAwal(), getZona(), getSiaga(), getHarga(),
+  ]);
 
   const dataTerstruktur = {
     '@context': 'https://schema.org',
@@ -83,7 +87,8 @@ export default async function Beranda() {
         awal={berita}
         peta={peta}
         kategori={kategori}
-      zona={<ZonaPin pin={zona.pin} artikel={zona.artikel} siaga={siaga} />}
+        zona={<ZonaPin pin={zona.pin} artikel={zona.artikel} siaga={siaga} harga={harga} />}
+        ticker={<TickerHarga items={harga.items} />}
       />
     </>
   );

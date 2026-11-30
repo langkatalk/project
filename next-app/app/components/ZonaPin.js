@@ -2,6 +2,7 @@
 
 import { tertinggi, kondisi, LABEL } from '../../lib/siaga';
 import IlustrasiCuaca from './IlustrasiCuaca';
+import { KartuHarga } from './HargaPangan';
 
 function KartuCuaca({ siaga }) {
   const t = tertinggi(siaga.kecamatan);
@@ -49,12 +50,17 @@ function Kartu({ p, a }) {
 }
 
 // Memakai kelas lk-zona-pin dari siaga.css (grid 1, 2, dan 3 kolom sesuai layar)
-export default function ZonaPin({ pin, artikel, siaga }) {
+export default function ZonaPin({ pin, artikel, siaga, harga }) {
   if (!pin || !pin.length) return null;
   return (
     <div id="zonaPin" className="lk-zona-pin" aria-label="Zona PIN">
       {pin.map((p) => {
         if (p.kunci === 'cuaca') return siaga ? <KartuCuaca key={p.kunci} siaga={siaga} /> : null;
+        if (p.kunci === 'harga') {
+          return harga && harga.items.length
+            ? <KartuHarga key={p.kunci} items={harga.items} tanggal={harga.tanggal} />
+            : null;
+        }
         return <Kartu key={p.kunci} p={p} a={artikel[p.kunci] || null} />;
       })}
     </div>

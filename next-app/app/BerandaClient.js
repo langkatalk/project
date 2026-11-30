@@ -124,7 +124,7 @@ function Kartu({ a, foto, suka, simpan, onSuka, onSimpan, onBagi, onKomen }) {
   );
 }
 
-export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAwal = '', zona = null }) {
+export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAwal = '', zona = null, ticker = null }) {
   const [filter, setFilter] = useState(filterAwal);
   const [items, setItems] = useState(awal);
   const [peta, setPeta] = useState(petaAwal);
@@ -364,7 +364,7 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAw
           )}
         </span>
       </header>
-
+      {ticker}
       <nav className="lk-chips" aria-label="Kategori berita">
         {[{ nama: 'Semua', nilai: '' }]
           .concat(kategori.map((n) => ({ nama: n, nilai: n })))

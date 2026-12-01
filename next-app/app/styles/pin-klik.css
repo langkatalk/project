@@ -200,3 +200,14 @@
   border: 1px solid rgba(255, 255, 255, 0.95);
   box-shadow: 0 6px 16px rgba(95, 63, 200, 0.18);
 }
+/* Thumbnail tetap 2:1, tinggi kartu mengikuti isi agar semua kartu rata */
+.pk-kartu { height: auto; }
+.pk-gambar {
+  height: auto;
+  aspect-ratio: 2 / 1;
+  flex-shrink: 0;
+}
+.pk-gambar-cuaca {
+  background-size: cover;
+  background-position: center;
+}

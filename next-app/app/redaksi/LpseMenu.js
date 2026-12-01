@@ -74,7 +74,12 @@ function bentukKartu(j) {
     }),
   };
 }
-
+function tanggalIso(teks) {
+  const bulan = { januari: '01', februari: '02', maret: '03', april: '04', mei: '05', juni: '06', juli: '07', agustus: '08', september: '09', oktober: '10', november: '11', desember: '12' };
+  const m = /^(\d{1,2}) ([A-Za-zÀ-ÿ]+) (\d{4})$/.exec((teks || '').trim());
+  if (!m || !bulan[m[2].toLowerCase()]) return null;
+  return m[3] + '-' + bulan[m[2].toLowerCase()] + '-' + m[1].padStart(2, '0');
+}
 export default function LpseMenu() {
   const [teks, setTeks] = useState('');
   const [staged, setStaged] = useState({});
@@ -137,7 +142,7 @@ export default function LpseMenu() {
           nama_tampil: s.nama || lama.nama_tampil || s.kode,
           tahap: s.tahap || lama.tahap || null,
           satuan_kerja: s.satuan || lama.satuan_kerja || null,
-          kartu: { ...(lama.kartu || {}), ...s.kartu },
+          tanggal_paket: tanggalIso(s.kartu.tanggal),
           diambil_pada: new Date().toISOString(),
         };
       });

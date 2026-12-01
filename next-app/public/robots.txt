@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /redaksi
+Disallow: /tulis
+Disallow: /api/
+
+Sitemap: https://langkatalk.my.id/sitemap.xml

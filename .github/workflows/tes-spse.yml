@@ -1,0 +1,12 @@
+name: Tes SPSE
+
+on:
+  workflow_dispatch:
+
+jobs:
+  tes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cek akses SPSE
+        run: |
+          curl -s -o /dev/null -w "HTTP %{http_code}\n" -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" https://spse.inaproc.id/langkatkab/lelang

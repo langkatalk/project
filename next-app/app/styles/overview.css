@@ -51,5 +51,5 @@
   color: #3F3A6B;
 }
 .ov-svg { width: 100%; height: auto; display: block; }
-.ov-sumbu { font: 600 10px 'Plus Jakarta Sans', sans-serif; fill: #6b6890; }
+.ov-sumbu { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 10px; font-weight: 600; fill: #6b6890; }
 .ov-muat, .ov-err { font-size: 13px; color: #6b6890; margin: 8px 0; }

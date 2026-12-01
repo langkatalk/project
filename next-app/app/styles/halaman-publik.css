@@ -1,0 +1,27 @@
+/* Halaman legal publik dan pratinjau naskah */
+.hp-utama { max-width: 760px; margin: 0 auto; padding: 16px; }
+.hp-kartu {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: 0 8px 24px rgba(95, 63, 200, 0.08);
+}
+.hp-judul {
+  font-family: 'Sora', 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.2;
+  margin: 0 0 14px;
+  color: var(--lk-teks, #161133);
+}
+.hp-isi h2 {
+  font-family: 'Sora', 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: 19px;
+  margin: 22px 0 8px;
+  color: var(--lk-teks, #161133);
+}
+.hp-isi p { font-size: 16px; line-height: 1.7; margin: 0 0 12px; color: var(--lk-body, #3F3A6B); }
+.hp-isi ul { padding-left: 20px; margin: 0 0 12px; }
+.hp-isi li { font-size: 16px; line-height: 1.7; margin-bottom: 4px; color: var(--lk-body, #3F3A6B); }

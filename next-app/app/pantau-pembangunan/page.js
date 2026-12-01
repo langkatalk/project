@@ -1,5 +1,5 @@
 import '../styles/pembangunan.css';
-import LpseDaftar from '../components/LpseDaftar';
+import LpseKartu from '../components/LpseKartu';
 
 export const metadata = {
   title: 'Pantau Pembangunan Langkat | Langkatalk',
@@ -26,17 +26,15 @@ export default function Halaman() {
         </section>
 
         <section className="pc-kaca">
-          <LpseDaftar />
-        </section>
-
-        <section className="pc-kaca">
           <h2 className="pb-h">Tender</h2>
           <p className="pb-penjelasan">Tender adalah lelang terbuka. Paket diumumkan di LPSE, penyedia yang memenuhi syarat boleh mengajukan penawaran, lalu panitia mengevaluasi penawaran dan menetapkan pemenang. Prosesnya bisa diikuti dari awal sampai akhir.</p>
+          <LpseKartu jenis="lelang" />
         </section>
 
         <section className="pc-kaca">
           <h2 className="pb-h">Non tender</h2>
           <p className="pb-penjelasan">Non tender adalah pengadaan yang tidak melalui lelang terbuka, misalnya pengadaan langsung atau penunjukan langsung. Pejabat pengadaan memilih penyedia tanpa tahap penawaran terbuka. Biasanya dipakai untuk nilai yang lebih kecil dan prosesnya lebih cepat.</p>
+          <LpseKartu jenis="nontender" />
         </section>
 
         <section className="pc-kaca">
@@ -47,7 +45,7 @@ export default function Halaman() {
 
         <section className="pc-kaca pb-disklaimer">
           <p><b>Sumber data:</b> LPSE Kabupaten Langkat (<a href="https://spse.inaproc.id/langkatkab" target="_blank" rel="noopener">spse.inaproc.id/langkatkab</a>) dan SIRUP Kabupaten Langkat (<a href="https://sirup.inaproc.id/sirup/rekap/klpd/D519" target="_blank" rel="noopener">sirup.inaproc.id</a>). Data disalin dari sumber tersebut apa adanya dan tidak diubah.</p>
-          <p><b>Pembaruan:</b> Saat ini data diperbarui secara manual oleh tim redaksi, tidak secara real-time. Setelah sistem otomatis aktif, data akan diperbarui sekali sehari.</p>
+          <p><b>Pembaruan:</b> Data diperbarui otomatis sekali sehari. Paket yang baru tayang di LPSE akan muncul sebagai kartu baru.</p>
           <p>Untuk kepastian, cek langsung di sumbernya.</p>
         </section>
       </main>

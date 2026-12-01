@@ -46,13 +46,13 @@ export function TickerHarga({ items }) {
 }
 
 // Isi ringkas untuk kartu PIN (tampil di grid)
-export function RingkasHarga({ items, tanggal }) {
+export function RingkasHarga({ items, tanggal, gambar }) {
   const tiga = (items || []).filter((x) => x.harga).slice(0, 3);
   return (
     <>
-      <div className="pk-gambar pk-gambar-harga">
+        <div className="pk-gambar pk-gambar-harga" style={gambar ? { backgroundImage: "url('" + gambar + "')", backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}>
         <span className="pk-badge">PIN OLEH REDAKSI</span>
-        <span className="pk-harga-ikon" aria-hidden="true">Rp</span>
+        {!gambar && <span className="pk-harga-ikon" aria-hidden="true">Rp</span>}
       </div>
       <div className="pk-teks">
         <p className="pk-label">HARGA SEMBAKO SUMUT</p>

@@ -18,3 +18,30 @@ header.lk-header { position: sticky; top: 0; z-index: 60; justify-content: space
 @media (max-width: 1023px) {
   .hg-ticker.hg-ticker { margin: 10px 12px 6px; }
 }
+/* HP: harga sembako jadi 2 baris, label di atas, tulisan berjalan di bawah */
+@media (max-width: 700px) {
+  .hg-ticker.hg-ticker { flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 12px; }
+  .hg-ticker.hg-ticker .hg-label { align-self: flex-start; }
+  .hg-ticker.hg-ticker .hg-lintasan { flex: none; width: 100%; }
+}
+
+/* Ikon beranda dan kategori di header HP, di sebelah ikon pencarian */
+.hdr-ikon {
+  display: none;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--lk-kaca-garis);
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--lk-teks);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(95, 63, 200, 0.12);
+  flex-shrink: 0;
+}
+.hdr-ikon.on { background: var(--lk-grad-tombol); color: #fff; border-color: transparent; }
+@media (max-width: 700px) {
+  .hdr-ikon { display: inline-flex; }
+  .lk-kiri { gap: 6px; }
+}

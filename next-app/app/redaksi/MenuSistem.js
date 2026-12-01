@@ -4,6 +4,7 @@
 
 import { useEffect, useState } from 'react';
 import { getSupabase } from '../../lib/supabase';
+import BerkasKaryawan from './BerkasKaryawan';
 
 const REGEX_EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const KUNCI_SITUS = ['nama_situs', 'tagline', 'badan_hukum', 'alamat', 'telepon', 'email', 'instagram'];
@@ -625,11 +626,7 @@ export function ProfilSaya({ profil, kabarkan, onProfilBaru }) {
         </form>
       </section>
 
-      <section className="rd-kotak">
-        <h2>Berkas karyawan</h2>
-        <p className="rd-catatan">Untuk KTP, SK, atau kontrak, kirim ke direktur lewat WhatsApp redaksi dulu. Nanti link berkasnya ditampilkan di sini.</p>
-        <p className="rd-kotak-kosong">Belum ada berkas yang diunggah.</p>
-      </section>
+      <BerkasKaryawan profil={profil} kabarkan={kabarkan} />
     </>
   );
 }

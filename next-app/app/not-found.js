@@ -1,4 +1,4 @@
-import '../styles/halaman-publik.css';
+import './styles/halaman-publik.css';
 
 export const metadata = {
   title: 'Halaman tidak ditemukan – Langkatalk',
@@ -11,7 +11,7 @@ export default function NotFound() {
       <section className="hp-kartu" style={{ textAlign: 'center' }}>
         <h1 className="hp-judul">Halaman tidak ditemukan</h1>
         <p className="hp-isi">
-          <p>Alamat yang kamu buka tidak tersedia. Kembali ke <a href="/">beranda Langkatalk</a>.</p>
+          Alamat yang kamu buka tidak tersedia. Kembali ke <a href="/">beranda Langkatalk</a>.
         </p>
       </section>
     </main>

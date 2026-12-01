@@ -23,7 +23,7 @@ export default function LpseKartu({ jenis }) {
       const r = await sb.from('lpse_paket')
         .select('kode, nama_tampil, kartu', { count: 'exact' })
         .eq('jenis', jenis)
-        .order('dimasukkan_pada', { ascending: false })
+        .order('tanggal_paket', { ascending: false, nullsFirst: false })
         .range(hal * PER_HALAMAN, hal * PER_HALAMAN + PER_HALAMAN - 1);
       if (batal) return;
       if (r.error) { setErr('Data belum bisa dimuat. Coba lagi sebentar lagi.'); return; }

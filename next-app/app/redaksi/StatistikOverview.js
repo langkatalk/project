@@ -125,6 +125,7 @@ export default function StatistikOverview() {
   const maks = Math.max(1, ...buckets.map((b) => nilai(b)));
   const W = 640, H = 220, BAWAH = 26;
   const lebar = W / buckets.length;
+  const langkah = mode === 'harian' ? 5 : mode === 'mingguan' ? 2 : 1;
 
   const kartu = [
     { nama: 'Kunjungan', nilai: total.kunjungan },
@@ -189,9 +190,11 @@ export default function StatistikOverview() {
                   <rect x={x} y={H - BAWAH - h} width={w} height={Math.max(h, v > 0 ? 3 : 0)} rx="6" fill="url(#ovGrad)">
                     <title>{labelBucket(b, mode)}: {v}</title>
                   </rect>
-                  <text x={i * lebar + lebar / 2} y={H - 6} textAnchor="middle" className="ov-sumbu">
-                    {labelBucket(b, mode)}
-                  </text>
+                  {i % langkah === 0 && (
+                    <text x={i * lebar + lebar / 2} y={H - 6} textAnchor="middle" className="ov-sumbu" fontSize="10">
+                      {labelBucket(b, mode)}
+                    </text>
+                  )}
                 </g>
               );
             })}

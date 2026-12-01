@@ -25,7 +25,24 @@ export default function RootLayout({ children }) {
           href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@700;800&display=swap"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <div
+          className="lk-watermark"
+          style={{
+            textAlign: 'center',
+            padding: '14px 16px 22px',
+            fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+            fontSize: 12,
+            fontWeight: 600,
+            letterSpacing: '0.02em',
+            color: '#6B6890',
+            opacity: 0.85,
+          }}
+        >
+          Website ini dibangun oleh: PT ARTRISA PRODUCTION STUDIO
+        </div>
+      </body>
     </html>
   );
 }

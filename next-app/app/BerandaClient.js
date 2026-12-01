@@ -329,7 +329,7 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAw
 
   // Bagikan
   function bagi(a) {
-    const url = window.location.origin + '/api/berita?s=' + encodeURIComponent(a.slug || a.id);
+    const url = window.location.origin + '/baca/' + encodeURIComponent(a.slug || a.id);
     if (navigator.share) {
       navigator.share({ title: 'Langkatalk', url }).catch(() => {});
       return;

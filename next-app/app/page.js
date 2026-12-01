@@ -19,7 +19,7 @@ export const metadata = {
   description: DESKRIPSI,
   alternates: {
     canonical: URL_SITUS + '/',
-    types: { 'application/rss+xml': 'https://langkatalk.vercel.app/api/rss' },
+    types: { 'application/rss+xml': 'https://langkatalk.my.id/api/rss' },
   },
   robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
   openGraph: {

@@ -1,5 +1,6 @@
 # Langkatalk
 
+
 Portal berita Langkatalk: HTML statis + Supabase (database dan login) + Vercel (hosting).
 Tidak ada proses build. Cukup unggah folder ini.
 

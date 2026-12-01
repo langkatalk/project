@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { getSupabase } from '../../lib/supabase';
 import '../styles/lpse-tabel.css';
 import '../styles/lpse-grid.css';
@@ -93,7 +94,7 @@ export default function LpseKartu({ jenis }) {
         </button>
       </nav>
 
-      {terpilih && <DetailPaket r={terpilih} onTutup={() => setTerpilih(null)} />}
+      {terpilih && createPortal(<DetailPaket r={terpilih} onTutup={() => setTerpilih(null)} />, document.body)}
     </div>
   );
 }

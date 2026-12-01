@@ -1,0 +1,211 @@
+'use client';
+
+import { useState } from 'react';
+import { getSupabase } from '../../lib/supabase';
+
+// Kode yang ditempel di Console browser. Hanya membaca halaman yang sedang terbuka.
+const KODE_CONSOLE = `(() => {
+  const t = (el) => (el ? el.innerText.replace(/\\s+/g, ' ').trim() : '');
+  const data = {};
+  const daftar = [];
+  document.querySelectorAll('table').forEach((tb) => {
+    let header = null;
+    tb.querySelectorAll('tr').forEach((tr) => {
+      const cells = Array.from(tr.children).filter((c) => c.tagName === 'TH' || c.tagName === 'TD');
+      if (!cells.length) return;
+      if (!cells.some((c) => c.tagName === 'TD')) { header = cells.map(t); return; }
+      if (cells[0].tagName === 'TH') {
+        for (let i = 0; i < cells.length - 1; i++) {
+          if (cells[i].tagName === 'TH' && cells[i + 1].tagName === 'TD') data[t(cells[i])] = t(cells[i + 1]);
+        }
+        return;
+      }
+      if (header) {
+        const o = {};
+        cells.forEach((c, i) => { o[header[i] || 'kolom' + i] = t(c); });
+        daftar.push(o);
+      }
+    });
+  });
+  const hasil = {
+    tab: t(document.querySelector('.nav-tabs .nav-link.active')),
+    url: location.href,
+    data,
+    daftar,
+  };
+  const teks = JSON.stringify(hasil);
+  console.log(teks);
+  navigator.clipboard.writeText(teks).then(
+    () => console.log('TERSALIN - tempel di menu LPSE'),
+    () => console.log('Gagal menyalin otomatis. Salin teks JSON di atas secara manual.'),
+  );
+})();`;
+
+function bentukKartu(j) {
+  const d = j.data || {};
+  const daftar = j.daftar || [];
+  const ambil = (...kunci) => {
+    for (const k of kunci) if (d[k]) return d[k];
+    return '';
+  };
+  const cari = (kolom) => {
+    const b = daftar.find((x) => x[kolom]);
+    return b ? b[kolom] : '';
+  };
+  const bersih = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== ''));
+  return {
+    jenis: /nontender/i.test(j.url) ? 'nontender' : 'lelang',
+    nama: ambil('Nama Paket', 'Nama Tender'),
+    tahap: ambil('Tahap Paket Saat Ini'),
+    satuan: ambil('Satuan Kerja'),
+    kartu: bersih({
+      judul: ambil('Nama Paket', 'Nama Tender'),
+      metode: ambil('Metode Pengadaan'),
+      sumber_dana: cari('Sumber Dana') || ambil('Sumber Dana'),
+      satuan_kerja: ambil('Satuan Kerja'),
+      tanggal: ambil('Tanggal Pembuatan'),
+      lokasi: ambil('Lokasi Pekerjaan'),
+      tahun_anggaran: ambil('Tahun Anggaran'),
+      pagu: ambil('Nilai Pagu Paket', 'Pagu'),
+      hps: ambil('Nilai HPS Paket', 'HPS'),
+      pemenang: cari('Nama Pemenang'),
+      harga: cari('Harga Kontrak'),
+      alamat: cari('Alamat'),
+    }),
+  };
+}
+
+export default function LpseMenu() {
+  const [teks, setTeks] = useState('');
+  const [staged, setStaged] = useState({});
+  const [pesan, setPesan] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  function tambahkan() {
+    const baris = teks.split('\n').map((s) => s.trim()).filter(Boolean);
+    if (!baris.length) return setPesan('Kotak masih kosong. Tempel hasil dari Console dulu.');
+    const baru = { ...staged };
+    let gagal = 0;
+    baris.forEach((s) => {
+      try {
+        const j = JSON.parse(s);
+        const m = (j.url || '').match(/\/(\d{8,})/);
+        if (!m) throw new Error('kode paket tidak ditemukan');
+        const kode = m[1];
+        const b = bentukKartu(j);
+        const lama = baru[kode] || { kartu: {}, tab: [] };
+        baru[kode] = {
+          kode,
+          jenis: b.jenis,
+          nama: b.nama || lama.nama || '',
+          tahap: b.tahap || lama.tahap || '',
+          satuan: b.satuan || lama.satuan || '',
+          kartu: { ...lama.kartu, ...b.kartu },
+          tab: [...new Set([...lama.tab, j.tab || 'Tidak diketahui'])],
+        };
+      } catch (e) {
+        gagal++;
+      }
+    });
+    setStaged(baru);
+    setTeks('');
+    setPesan(
+      'Ditambahkan. Paket di daftar: ' + Object.keys(baru).length +
+      (gagal ? '. Ada ' + gagal + ' baris yang tidak terbaca, periksa lagi hasil copy-nya.' : '.'),
+    );
+  }
+
+  async function simpanSemua() {
+    const list = Object.values(staged);
+    if (!list.length) return setPesan('Belum ada paket untuk disimpan.');
+    setBusy(true);
+    try {
+      const sb = getSupabase();
+      const kodes = list.map((s) => s.kode);
+      const ada = await sb.from('lpse_paket')
+        .select('kode,kartu,nama_tampil,jenis,tahap,satuan_kerja')
+        .in('kode', kodes);
+      if (ada.error) throw new Error(ada.error.message);
+      const peta = {};
+      (ada.data || []).forEach((r) => { peta[r.kode] = r; });
+
+      const rows = list.map((s) => {
+        const lama = peta[s.kode] || {};
+        return {
+          kode: s.kode,
+          jenis: s.jenis,
+          nama_tampil: s.nama || lama.nama_tampil || s.kode,
+          tahap: s.tahap || lama.tahap || null,
+          satuan_kerja: s.satuan || lama.satuan_kerja || null,
+          kartu: { ...(lama.kartu || {}), ...s.kartu },
+          diambil_pada: new Date().toISOString(),
+        };
+      });
+
+      const up = await sb.from('lpse_paket').upsert(rows, { onConflict: 'kode' });
+      if (up.error) throw new Error(up.error.message);
+      setStaged({});
+      setPesan('Tersimpan ' + rows.length + ' paket ke database.');
+    } catch (e) {
+      setPesan('Gagal menyimpan: ' + e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const daftar = Object.values(staged);
+
+  return (
+    <section className="rd-kotak">
+      <h2>LPSE</h2>
+      <p className="rd-catatan">
+        Cara pakai, satu paket satu kali, dengan kecepatan manusia. Kalau muncul <b>Akses Ditolak</b>, berhenti dan tunggu beberapa jam.
+      </p>
+
+      <ol style={{ paddingLeft: 18, fontSize: 14, lineHeight: 1.7 }}>
+        <li>Salin kode di kotak bawah (tombol <b>Salin kode</b>).</li>
+        <li>Di Chrome, buka <b>spse.inaproc.id/langkatkab/lelang</b> (atau <b>nontender</b>), lalu klik <b>satu</b> paket dari daftar. Jangan mengetik alamat sendiri.</li>
+        <li>Di halaman paket, pastikan tab <b>Pengumuman</b> yang aktif. Tekan <b>F12</b>, lalu pilih tab <b>Console</b>.</li>
+        <li>Pertama kali saja: ketik <b>allow pasting</b> lalu Enter. Chrome memblokir tempel sebelum diizinkan.</li>
+        <li>Tempel kode (Ctrl+V), lalu Enter. Akan muncul tulisan <b>TERSALIN</b>.</li>
+        <li>Kembali ke menu ini, tempel di kotak (Ctrl+V), lalu klik <b>Tambahkan</b>.</li>
+        <li>Untuk pemenang: di paket yang sama, klik tab <b>Pemenang Berkontrak</b>. Ulangi langkah 3 sampai 6. Data akan digabung ke paket yang sama.</li>
+        <li>Ulangi untuk paket lain, satu per satu. Setelah beberapa paket, klik <b>Simpan semua ke database</b>.</li>
+      </ol>
+
+      <div className="rd-baris-aksi" style={{ marginBottom: 8 }}>
+        <button type="button" className="btn-xs utama" onClick={() => navigator.clipboard.writeText(KODE_CONSOLE).then(() => setPesan('Kode disalin. Tempel di Console.'), () => setPesan('Gagal menyalin. Pilih kotak kode lalu salin manual.'))}>
+          Salin kode
+        </button>
+      </div>
+      <pre style={{ maxHeight: 160, overflow: 'auto', fontSize: 11, background: '#F7F4FF', padding: 10, borderRadius: 12, border: '1px solid #DCC8FF' }}>
+        {KODE_CONSOLE}
+      </pre>
+
+      <label className="rd-label">Tempel hasil dari Console di sini
+        <textarea rows={4} value={teks} onChange={(e) => setTeks(e.target.value)} />
+      </label>
+      <div className="rd-baris-aksi" style={{ marginBottom: 12 }}>
+        <button type="button" className="btn-xs utama" onClick={tambahkan}>Tambahkan</button>
+        <button type="button" className="btn-xs" onClick={() => { setStaged({}); setPesan('Daftar dikosongkan.'); }}>Kosongkan daftar</button>
+        <button type="button" className="btn-xs utama" disabled={busy || daftar.length === 0} onClick={simpanSemua}>
+          Simpan semua ke database
+        </button>
+      </div>
+
+      {pesan && <p className="rd-catatan">{pesan}</p>}
+
+      {daftar.map((s) => (
+        <article key={s.kode} className="rd-baris">
+          <p className="rd-baris-judul">{s.nama || '(nama belum terbaca)'}</p>
+          <p className="rd-baris-meta">
+            Kode {s.kode} • {s.jenis === 'nontender' ? 'Non tender' : 'Tender'} • {s.tab.join(', ')}
+          </p>
+          <p className="rd-baris-meta">
+            Terisi: {Object.keys(s.kartu).length} data. HPS: {s.kartu.hps || 'belum ada'} • Pemenang: {s.kartu.pemenang || 'belum ada'}
+          </p>
+        </article>
+      ))}
+    </section>
+  );
+}

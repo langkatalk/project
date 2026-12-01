@@ -142,7 +142,7 @@ export default function LpseMenu() {
           nama_tampil: s.nama || lama.nama_tampil || s.kode,
           tahap: s.tahap || lama.tahap || null,
           satuan_kerja: s.satuan || lama.satuan_kerja || null,
-          tanggal_paket: tanggalIso(s.kartu.tanggal),
+          kartu: s.kartu,
           diambil_pada: new Date().toISOString(),
         };
       });

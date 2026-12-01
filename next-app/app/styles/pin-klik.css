@@ -172,3 +172,31 @@
   .pk-latar, .pk-kaca { animation: none; }
   .pk-kartu { transition: none; }
 }
+/* Penyesuaian: rata tengah, thumbnail cuaca, dan ikon cuaca */
+#zonaPin.lk-zona-pin {
+  max-width: 1240px;
+  margin: 12px auto;
+  justify-content: center;
+}
+.pk-gambar-cuaca {
+  background-color: #EDE7FF;
+  background-size: cover;
+  background-position: center;
+}
+.pk-ikon-cuaca {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6px 16px rgba(95, 63, 200, 0.18);
+}

@@ -1,0 +1,5 @@
+header.lk-header { position: sticky; top: 0; z-index: 60; justify-content: space-between; }
+.lk-kiri { display: inline-flex; align-items: center; }
+.lk-logo-besar { display: flex; justify-content: center; padding: 16px 16px 6px; }
+.lk-logo-besar a { display: block; }
+.lk-logo-besar img { width: min(440px, 72vw); height: auto; display: block; }

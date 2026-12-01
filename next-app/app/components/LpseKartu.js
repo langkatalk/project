@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { getSupabase } from '../../lib/supabase';
 import '../styles/lpse-kartu.css';
+import '../styles/lpse-tabel.css';
 
 const PER_HALAMAN = 10;
 
@@ -43,7 +44,6 @@ export default function LpseKartu({ jenis }) {
   if (!data) return <p className="pb-penjelasan">Memuat paket…</p>;
   if (data.length === 0) return <p className="pb-penjelasan">Belum ada paket.</p>;
 
-  const kecil = { fontSize: 12, color: '#5b5478' };
   const status = <span style={{ fontWeight: 700, color: '#B45309' }}>On Proses</span>;
 
   return (
@@ -51,18 +51,18 @@ export default function LpseKartu({ jenis }) {
       <p className="pb-diperbarui">{total.toLocaleString('id-ID')} paket</p>
 
       <div className="pb-tabel-wrap">
-        <table className="pb-tabel" style={{ minWidth: 1000 }}>
+        <table className="lk-tabel">
           <thead>
             <tr>
-              <th>Nama tender</th>
-              <th>Metode</th>
-              <th>Sumber dana</th>
-              <th>Satuan kerja</th>
-              <th>Tanggal</th>
-              <th>Lokasi</th>
-              <th style={{ textAlign: 'right' }}>Pagu</th>
-              <th>Pemenang</th>
-              <th style={{ textAlign: 'right' }}>Harga terkoreksi</th>
+              <th className="lk-c-nama">Nama tender</th>
+              <th className="lk-c-metode lk-hide-hp">Metode</th>
+              <th className="lk-c-sumber lk-hide-hp">Sumber dana</th>
+              <th className="lk-c-satuan lk-hide-hp">Satuan kerja</th>
+              <th className="lk-c-tgl lk-hide-hp">Tanggal</th>
+              <th className="lk-c-lokasi lk-hide-hp">Lokasi</th>
+              <th className="lk-c-hps lk-angka">HPS / Pagu</th>
+              <th className="lk-c-pemenang">Pemenang</th>
+              <th className="lk-c-harga lk-angka">Harga terkoreksi</th>
             </tr>
           </thead>
           <tbody>
@@ -71,21 +71,29 @@ export default function LpseKartu({ jenis }) {
               const sudahKontrak = Boolean(k.pemenang);
               return (
                 <tr key={r.kode}>
-                  <td>
-                    <b>{k.judul || r.nama_tampil}</b>
-                    <br />
-                    <span style={kecil}>Kode {r.kode}</span>
+                  <td className="lk-c-nama">
+                    <span className="lk-nama">{k.judul || r.nama_tampil}</span>
+                    <span className="lk-kode">Kode {r.kode}</span>
                   </td>
-                  <td>{k.metode || '-'}</td>
-                  <td>{k.sumber_dana || '-'}</td>
-                  <td>{k.satuan_kerja || '-'}</td>
-                  <td>{k.tanggal || '-'}</td>
-                  <td>{k.lokasi || '-'}</td>
-                  <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{k.pagu || '-'}</td>
-                  <td>{sudahKontrak ? k.pemenang : status}</td>
-                  <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
-                    {sudahKontrak ? (k.harga || '-') : status}
+                  <td className="lk-c-metode lk-hide-hp">{k.metode || '-'}</td>
+                  <td className="lk-c-sumber lk-hide-hp">{k.sumber_dana || '-'}</td>
+                  <td className="lk-c-satuan lk-hide-hp">{k.satuan_kerja || '-'}</td>
+                  <td className="lk-c-tgl lk-hide-hp">{k.tanggal || '-'}</td>
+                  <td className="lk-c-lokasi lk-hide-hp">{k.lokasi || '-'}</td>
+                  <td className="lk-c-hps lk-hps">
+                    {k.hps ? (
+                      k.hps
+                    ) : (
+                      <>
+                        {k.pagu || '-'}
+                        <span className="lk-kecil" style={{ display: 'block', fontWeight: 400, fontSize: 10 }}>
+                          pagu (HPS belum ada)
+                        </span>
+                      </>
+                    )}
                   </td>
+                  <td className="lk-c-pemenang">{sudahKontrak ? k.pemenang : status}</td>
+                  <td className="lk-c-harga lk-angka">{sudahKontrak ? (k.harga || '-') : status}</td>
                 </tr>
               );
             })}

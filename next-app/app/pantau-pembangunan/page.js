@@ -10,7 +10,9 @@ export const metadata = {
     description: 'Ikut mengawal pembangunan Kabupaten Langkat. Data lelang LPSE dan rencana SIRUP.',
     url: 'https://langkatalk.my.id/pantau-pembangunan',
     type: 'website',
+    images: [{ url: 'https://langkatalk.my.id/supabase/storage/v1/object/public/pin-kartu/pembangunan.webp', width: 1200, height: 630 }],
   },
+  twitter: { card: 'summary_large_image', images: ['https://langkatalk.my.id/supabase/storage/v1/object/public/pin-kartu/pembangunan.webp'] },
 };
 
 export default function Halaman() {

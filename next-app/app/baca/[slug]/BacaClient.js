@@ -131,7 +131,7 @@ export default function BacaClient({ artikel, html, menit, terkait, tags, tangga
   }
 
   function bagi() {
-    const url = window.location.origin + '/api/berita?s=' + encodeURIComponent(artikel.slug || id);
+    const url = window.location.origin + '/baca/' + encodeURIComponent(artikel.slug || id);
     if (navigator.share) {
       navigator.share({ title: artikel.title, url }).catch(() => {});
       return;

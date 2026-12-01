@@ -1,0 +1,53 @@
+/* Tabel paket LPSE: muat di layar desktop dan HP, tanpa geser */
+.lk-tabel {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.lk-tabel th,
+.lk-tabel td {
+  padding: 8px 6px;
+  vertical-align: top;
+  border-bottom: 1px solid #ECE8FF;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.lk-tabel th {
+  font-size: 11px;
+  font-weight: 700;
+  color: #5b5478;
+  text-align: left;
+}
+.lk-tabel td { color: #443d63; line-height: 1.4; }
+
+.lk-nama { font: 800 15px/1.3 'Sora', sans-serif; color: #161133; }
+.lk-hps { font: 800 15px/1.3 'Sora', sans-serif; color: #161133; text-align: right; }
+.lk-kecil { font-size: 11px; color: #6b6890; }
+.lk-kode { display: block; margin-top: 4px; font-size: 11px; color: #6b6890; }
+.lk-angka { text-align: right; }
+
+/* Lebar kolom desktop (total 100%) */
+.lk-c-nama { width: 24%; }
+.lk-c-metode { width: 13%; }
+.lk-c-sumber { width: 6%; }
+.lk-c-satuan { width: 11%; }
+.lk-c-tgl { width: 8%; }
+.lk-c-lokasi { width: 9%; }
+.lk-c-hps { width: 13%; }
+.lk-c-pemenang { width: 9%; }
+.lk-c-harga { width: 7%; }
+
+/* HP: hanya kolom utama yang tampil */
+@media (max-width: 700px) {
+  .lk-tabel { font-size: 11px; }
+  .lk-tabel th,
+  .lk-tabel td { padding: 8px 5px; }
+  .lk-hide-hp { display: none; }
+  .lk-c-nama { width: 40%; }
+  .lk-c-hps { width: 22%; }
+  .lk-c-pemenang { width: 22%; }
+  .lk-c-harga { width: 16%; }
+  .lk-nama { font-size: 14px; }
+  .lk-hps { font-size: 14px; }
+}

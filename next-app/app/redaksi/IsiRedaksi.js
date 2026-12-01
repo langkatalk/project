@@ -4,6 +4,7 @@
 // Perubahan status naskah lewat fungsi resmi di database (advance_article, dst.).
 
 import StatistikOverview from './StatistikOverview';
+import LpseMenu from './LpseMenu';
 import { useEffect, useState } from 'react';
 import { getSupabase } from '../../lib/supabase';
 import AksesRedaksi from './AksesRedaksi';
@@ -345,5 +346,6 @@ export default function IsiRedaksi({ tab, profil, kabarkan, goTab, onProfilBaru 
   if (tab === 'notifikasi') return <NotifikasiRedaksi profil={profil} goTab={goTab} />;
   if (tab === 'profil') return <ProfilSaya profil={profil} kabarkan={kabarkan} onProfilBaru={onProfilBaru} />;
   if (tab === 'overview') return <StatistikOverview />;
+  if (tab === 'lpse') return <LpseMenu />;
   return null;
 }

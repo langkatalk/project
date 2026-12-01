@@ -74,7 +74,7 @@ export default function LpseDaftar() {
     (async () => {
       const sb = getSupabase();
       if (!sb) { setErr('Koneksi ke database belum siap.'); return; }
-      let b = sb.from('lpse_paket').select('kode,jenis,nama_tampil,tahap,satuan_kerja', { count: 'exact' });
+      let b = sb.from('lpse_paket').select('kode,jenis,nama_tampil,tahap,satuan_kerja,kartu', { count: 'exact' });
       if (kueri) {
         b = b.or(['kode', 'nama_tampil', 'satuan_kerja', 'tahap']
           .map((k) => k + '.ilike.%' + kueri + '%').join(','));
@@ -166,8 +166,20 @@ export default function LpseDaftar() {
             {data.map((r) => (
               <details key={r.kode} className="lpse-item" onToggle={(e) => bukaPaket(e, r.kode)}>
                 <summary>
-                  <b>{r.nama_tampil}</b><br />
-                  <span>Kode {r.kode} · {r.satuan_kerja} · {r.tahap}</span>
+                  <b>{r.nama_tampil}</b>
+                  <div className="lp-meta">
+                    <span className="lp-badge">{r.jenis === 'nontender' ? 'Non Tender' : 'Tender'}</span>
+                    <span>{r.kartu && r.kartu.metode ? r.kartu.metode : 'Metode belum diisi'}</span>
+                  </div>
+                  <div className="lp-meta">
+                    <span>
+                      {r.kartu && r.kartu.hps
+                        ? 'HPS ' + r.kartu.hps
+                        : r.kartu && r.kartu.pagu
+                          ? 'Pagu ' + r.kartu.pagu + ' (HPS belum diisi)'
+                          : 'HPS belum diisi'}
+                    </span>
+                  </div>
                 </summary>
                 <div className="lpse-isi">
                   {!detail[r.kode] && 'Buka untuk melihat detail.'}

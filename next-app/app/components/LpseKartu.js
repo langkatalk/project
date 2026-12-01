@@ -4,16 +4,7 @@ import { useEffect, useState } from 'react';
 import { getSupabase } from '../../lib/supabase';
 import '../styles/lpse-kartu.css';
 
-const PER_HALAMAN = 16;
-
-function Baris({ label, kecil, children }) {
-  return (
-    <div className="lk-baris">
-      <span className="lk-label">{label}</span>
-      <span className={kecil ? 'lk-nilai-kecil' : 'lk-nilai'}>{children}</span>
-    </div>
-  );
-}
+const PER_HALAMAN = 10;
 
 export default function LpseKartu({ jenis }) {
   const [hal, setHal] = useState(0);
@@ -52,50 +43,57 @@ export default function LpseKartu({ jenis }) {
   if (!data) return <p className="pb-penjelasan">Memuat paket…</p>;
   if (data.length === 0) return <p className="pb-penjelasan">Belum ada paket.</p>;
 
+  const kecil = { fontSize: 12, color: '#5b5478' };
+  const status = <span style={{ fontWeight: 700, color: '#B45309' }}>On Proses</span>;
+
   return (
     <div>
       <p className="pb-diperbarui">{total.toLocaleString('id-ID')} paket</p>
 
-      <div className="lk-grid">
-        {data.map((r) => {
-          const k = r.kartu || {};
-          const sudahKontrak = Boolean(k.pemenang);
-          return (
-            <article key={r.kode} className="lk-kartu">
-              <div className="lk-atas">
-                <span className="lk-label">Nama tender</span>
-                <h3 className="lk-judul">{k.judul || r.nama_tampil}</h3>
-              </div>
-
-              <div className="lk-isi">
-                <Baris label="Sumber dana" kecil>{k.sumber_dana}</Baris>
-                <Baris label="Tanggal pembuatan" kecil>{k.tanggal}</Baris>
-                <Baris label="Satuan kerja" kecil>{k.satuan_kerja}</Baris>
-                <Baris label="Metode pengadaan" kecil>{k.metode}</Baris>
-                <Baris label="Tahun anggaran" kecil>{k.tahun_anggaran}</Baris>
-                <Baris label="Lokasi pekerjaan" kecil>{k.lokasi}</Baris>
-              </div>
-
-              <div className="lk-pagu">
-                <span className="lk-label">Nilai pagu</span>
-                <span className="lk-harga">{k.pagu || '-'}</span>
-              </div>
-
-              <div className="lk-isi">
-                <Baris label="Pemenang">
-                  {sudahKontrak ? k.pemenang : <span className="lk-status">On Proses</span>}
-                </Baris>
-                <Baris label="Harga terkoreksi">
-                  {sudahKontrak ? k.harga : <span className="lk-status">On Proses</span>}
-                </Baris>
-                {sudahKontrak && <Baris label="Alamat" kecil>{k.alamat}</Baris>}
-              </div>
-            </article>
-          );
-        })}
+      <div className="pb-tabel-wrap">
+        <table className="pb-tabel" style={{ minWidth: 1000 }}>
+          <thead>
+            <tr>
+              <th>Nama tender</th>
+              <th>Metode</th>
+              <th>Sumber dana</th>
+              <th>Satuan kerja</th>
+              <th>Tanggal</th>
+              <th>Lokasi</th>
+              <th style={{ textAlign: 'right' }}>Pagu</th>
+              <th>Pemenang</th>
+              <th style={{ textAlign: 'right' }}>Harga terkoreksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.map((r) => {
+              const k = r.kartu || {};
+              const sudahKontrak = Boolean(k.pemenang);
+              return (
+                <tr key={r.kode}>
+                  <td>
+                    <b>{k.judul || r.nama_tampil}</b>
+                    <br />
+                    <span style={kecil}>Kode {r.kode}</span>
+                  </td>
+                  <td>{k.metode || '-'}</td>
+                  <td>{k.sumber_dana || '-'}</td>
+                  <td>{k.satuan_kerja || '-'}</td>
+                  <td>{k.tanggal || '-'}</td>
+                  <td>{k.lokasi || '-'}</td>
+                  <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{k.pagu || '-'}</td>
+                  <td>{sudahKontrak ? k.pemenang : status}</td>
+                  <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                    {sudahKontrak ? (k.harga || '-') : status}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
 
-      <nav className="lk-pagi" aria-label="Halaman kartu">
+      <nav className="lk-pagi" aria-label="Halaman paket">
         <button type="button" className="lk-tombol" onClick={() => pindah(hal - 1)} disabled={hal === 0}>
           ‹ Sebelumnya
         </button>

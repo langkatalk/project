@@ -99,8 +99,9 @@ function BarisNaskah({ a, profil, sibuk, onAksi }) {
       {a.review_note && <p className="rd-baris-meta">Catatan revisi: {a.review_note}</p>}
       {a.hak_jawab && <p className="rd-baris-meta">Hak jawab: {a.hak_jawab}</p>}
       <div className="rd-baris-aksi">
-        {!a.deleted_at && st !== 'terbit' && (
-          <a className="btn-xs" href={'/baca/' + a.id + '?pratinjau=' + a.id} target="_blank" rel="noopener">Pratinjau</a>
+        <a className="btn-xs" href={'/redaksi/pratinjau/' + a.id} target="_blank" rel="noopener">Pratinjau</a>
+        {a.status === 'revisi' && a.author_id === profil.id && (
+          <a className="btn-xs utama" href={'/tulis?id=' + a.id}>Perbaiki &amp; kirim ulang</a>
         )}
         {aksiNaskah(a, profil).map(([act, teks, kelas]) => (
           <button key={act} type="button" disabled={sibuk}

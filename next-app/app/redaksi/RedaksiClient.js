@@ -26,15 +26,12 @@ function menuUntuk(r) {
       { id: 'pengaturan', nama: 'Pengaturan Situs' },
       { id: 'zona', nama: 'Zona PIN' },
       { id: 'kategori', nama: 'Kategori' },
-      { id: 'builder', nama: 'Builder Level 1' },
       { id: 'log', nama: 'Log Aktivitas' },
     );
   }
   if (r === 'direktur' || r === 'pemred') {
     m.push(
-      { id: 'galeri', nama: 'Galeri' },
       { id: 'breaking', nama: 'Breaking News' },
-      { id: 'web', nama: 'Manajemen Web' },
       { id: 'halaman', nama: 'Halaman Legal' },
     );
   }

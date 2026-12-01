@@ -101,7 +101,7 @@ export default function ZonaPin({ pin, artikel, siaga, harga }) {
           key="harga"
           judul="Harga Sembako Sumut"
           kelas="pk-hijau"
-          ringkas={<RingkasHarga items={harga.items} tanggal={harga.tanggal} />}
+          ringkas={<RingkasHarga items={harga.items} tanggal={harga.tanggal} gambar={p.gambar_url} />}
           detail={<DetailHarga items={harga.items} tanggal={harga.tanggal} />}
         />,
       );

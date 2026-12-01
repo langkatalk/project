@@ -3,10 +3,25 @@ name: Tes SPSE
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   tes:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - name: Cek akses SPSE
         run: |
-          curl -s -o /dev/null -w "HTTP %{http_code}\n" -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" https://spse.inaproc.id/langkatkab/lelang
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" https://spse.inaproc.id/langkatkab/lelang)
+          echo "HTTP $CODE" > hasil-tes-spse.txt
+          echo "Waktu: $(date -u)" >> hasil-tes-spse.txt
+
+      - name: Simpan hasil ke repo
+        run: |
+          git config user.name "tes-bot"
+          git config user.email "tes-bot@users.noreply.github.com"
+          git add hasil-tes-spse.txt
+          git commit -m "Hasil tes SPSE" || echo "tidak ada perubahan"
+          git push

@@ -67,7 +67,7 @@ export default function ZonaPin({ pin, artikel, siaga, harga }) {
           kelas={'pk-' + t}
           ringkas={
             <>
-              <div className="pk-gambar pk-gambar-cuaca" style={{ backgroundImage: "url('/cuaca-thumb.jpg')" }}>
+              <div className="pk-gambar pk-gambar-cuaca" style={p.gambar_url ? { backgroundImage: "url('" + p.gambar_url + "')" } : undefined}>
                 <span className="pk-ikon-cuaca" aria-hidden="true">
                   <IkonCuaca jenis={jenisIkon(k)} />
                 </span>

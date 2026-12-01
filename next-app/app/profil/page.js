@@ -1,16 +1,19 @@
 'use client';
+import '../redaksi/shell.css';
 import { useEffect, useState } from 'react';
 import { getSupabase, sbSiap } from '../../lib/supabase';
 
 const UNGU = '#7c3aed', UNGU_TUA = '#5b21b6', BIRU = '#A5D8F0', PASTEL = '#E9E4FF';
 const LABEL = { draf: 'Draf', diajukan: 'Diajukan', disunting: 'Disunting', ditinjau: 'Ditinjau', revisi: 'Revisi', terbit: 'Terbit', arsip: 'Arsip' };
 const MENU = [['dashboard', 'Dashboard'], ['naskah', 'Naskah Saya'], ['statistik', 'Statistik'], ['sandi', 'Ganti Sandi']];
+const NAMA_MENU = { dashboard: 'Dashboard', naskah: 'Naskah Saya', statistik: 'Statistik', sandi: 'Ganti Sandi' };
 
 export default function ProfilPage() {
   const [user, setUser] = useState(null);
   const [profil, setProfil] = useState({});
   const [artikel, setArtikel] = useState([]);
   const [menu, setMenu] = useState('dashboard');
+  const [navBuka, setNavBuka] = useState(false);
   const [pesan, setPesan] = useState('');
   const [sandi, setSandi] = useState({ baru: '', ulang: '' });
   const [sibuk, setSibuk] = useState(false);
@@ -100,32 +103,55 @@ export default function ProfilPage() {
   if (!siap) return <p style={{ padding: 24 }}>Memuat profil…</p>;
 
   return (
-    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg,#F5F0FF,#EAF4FF)', display: 'flex', flexWrap: 'wrap' }}>
-      <aside style={{ width: 230, background: 'rgba(255,255,255,.85)', padding: 18, boxSizing: 'border-box' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-          <Avatar url={profil.avatar_url} inisial={inisial} ukuran={46} />
-          <div>
-            <b style={{ color: UNGU_TUA }}>{profil.full_name || profil.username || 'Akun'}</b><br />
-            <small style={{ color: '#6b7280' }}>{profil.role || ''}</small>
-          </div>
-        </div>
-        <label style={{ ...itemMenu, display: 'block', cursor: 'pointer', color: UNGU, fontSize: 13 }}>
-          Ubah Foto Profil
-          <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={unggahFoto} disabled={sibuk} />
-        </label>
-        {MENU.map(([id, nama]) => (
-          <button key={id} onClick={() => { setMenu(id); setPesan(''); }}
-            style={{ ...itemMenu, background: menu === id ? PASTEL : 'transparent', color: menu === id ? UNGU_TUA : '#374151', fontWeight: menu === id ? 700 : 500 }}>
-            {nama}
-          </button>
-        ))}
-        <a href="/redaksi" style={{ ...itemMenu, display: 'block', textDecoration: 'none', color: UNGU_TUA }}>← Ruang Redaksi</a>
-        <button onClick={keluar} style={{ ...itemMenu, color: '#dc2626', marginTop: 20 }}>Keluar</button>
+    <div className="rd-shell">
+      <aside className={'rd-side' + (navBuka ? ' rd-side-buka' : '')}>
+        <a className="rd-side-logo" href="/">
+          <img src="/favicon.png" alt="" width={32} height={32} />
+          <span><b>Langkatalk</b><small>Profil Saya</small></span>
+        </a>
+        <button type="button" className="rd-hamburger" aria-expanded={navBuka} onClick={() => setNavBuka(!navBuka)}>
+          <Ikon nama="menu" />
+          <span>{navBuka ? 'Tutup' : NAMA_MENU[menu]}</span>
+        </button>
+        <nav className="rd-side-menu" aria-label="Menu profil">
+          {MENU.map(([id, nama]) => (
+            <button key={id} type="button" className={'rd-side-item' + (menu === id ? ' on' : '')}
+              onClick={() => { setMenu(id); setPesan(''); setNavBuka(false); }}>
+              <Ikon nama={id} />
+              <span>{nama}</span>
+            </button>
+          ))}
+          <label className="rd-side-item" style={{ cursor: 'pointer' }}>
+            <Ikon nama="foto" />
+            <span>Ubah Foto Profil</span>
+            <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={unggahFoto} disabled={sibuk} />
+          </label>
+          <a className="rd-side-item" href="/redaksi">
+            <Ikon nama="kembali" />
+            <span>Ruang Redaksi</span>
+          </a>
+        </nav>
+        <button type="button" className="rd-side-item rd-side-keluar" onClick={keluar}>
+          <Ikon nama="keluar" />
+          <span>Keluar</span>
+        </button>
       </aside>
 
-      <main style={{ flex: 1, minWidth: 300, padding: 24, boxSizing: 'border-box' }}>
+      <div className="rd-konten">
+        <header className="rd-atas">
+          <h1 className="rd-atas-judul">{NAMA_MENU[menu]}</h1>
+          <div className="rd-profil-kecil">
+            {profil.avatar_url
+              ? <img src={profil.avatar_url} alt="" style={{ width: 38, height: 38, borderRadius: 999, objectFit: 'cover' }} />
+              : <Avatar inisial={inisial} />}
+            <span>
+              <b>{profil.full_name || profil.username || 'Akun'}</b>
+              <small>{profil.role || ''}</small>
+            </span>
+          </div>
+        </header>
+
         {menu === 'dashboard' && (<>
-          <h1 style={judulBesar}>Dashboard Saya</h1>
           <div style={gridKartu}>
             <Kartu judul="Total Tulisan" nilai={hidup.length} />
             <Kartu judul="Terbit" nilai={terbit} sub={persen + '% dari tulisan'} />
@@ -136,8 +162,7 @@ export default function ProfilPage() {
           <Grafik grafik={grafik} maks={maks} />
         </>)}
 
-        {menu === 'naskah' && (<>
-          <h1 style={judulBesar}>Naskah Saya</h1>
+        {menu === 'naskah' && (
           <section style={kotak}>
             {hidup.length === 0 && <p>Belum ada naskah.</p>}
             {hidup.map((a) => (
@@ -148,10 +173,9 @@ export default function ProfilPage() {
               </div>
             ))}
           </section>
-        </>)}
+        )}
 
         {menu === 'statistik' && (<>
-          <h1 style={judulBesar}>Statistik</h1>
           <div style={gridKartu}>
             <Kartu judul="Total Tulisan" nilai={hidup.length} />
             <Kartu judul="Terbit" nilai={terbit} />
@@ -160,36 +184,53 @@ export default function ProfilPage() {
           <Grafik grafik={grafik} maks={maks} />
         </>)}
 
-        {menu === 'sandi' && (<>
-          <h1 style={judulBesar}>Ganti Kata Sandi</h1>
+        {menu === 'sandi' && (
           <section style={kotak}>
-            <form onSubmit={gantiSandi} style={{ display: 'grid', gap: 10, maxWidth: 360 }}>
+            <form onSubmit={gantiSandi} style={{ display: 'grid', gap: 10, maxWidth: 420 }}>
               <input type="password" placeholder="Kata sandi baru (min 8)" value={sandi.baru} onChange={(e) => setSandi({ ...sandi, baru: e.target.value })} style={input} />
               <input type="password" placeholder="Ulangi kata sandi baru" value={sandi.ulang} onChange={(e) => setSandi({ ...sandi, ulang: e.target.value })} style={input} />
               <button type="submit" disabled={sibuk} style={tombol}>Perbarui Kata Sandi</button>
             </form>
           </section>
-        </>)}
+        )}
 
         {pesan && <p style={{ marginTop: 12, color: UNGU_TUA }}>{pesan}</p>}
-      </main>
+      </div>
     </div>
   );
 }
 
-function Avatar({ url, inisial, ukuran }) {
+function Avatar({ inisial }) {
   return (
-    <div style={{ width: ukuran, height: ukuran, borderRadius: 999, overflow: 'hidden', background: `linear-gradient(135deg,${UNGU},${BIRU})`, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, flexShrink: 0 }}>
-      {url ? <img src={url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : inisial}
-    </div>
+    <span style={{ width: 38, height: 38, borderRadius: 999, background: `linear-gradient(135deg,${UNGU},${BIRU})`, color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}>
+      {inisial}
+    </span>
+  );
+}
+
+function Ikon({ nama }) {
+  const gambar = {
+    dashboard: <><rect x="3" y="3" width="7" height="7" rx="2" /><rect x="14" y="3" width="7" height="7" rx="2" /><rect x="3" y="14" width="7" height="7" rx="2" /><rect x="14" y="14" width="7" height="7" rx="2" /></>,
+    naskah: <><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6" /></>,
+    statistik: <><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>,
+    sandi: <><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>,
+    foto: <><path d="M4 7h3l2-3h6l2 3h3v12H4z" /><circle cx="12" cy="13" r="3.5" /></>,
+    kembali: <><path d="M19 12H5M11 6l-6 6 6 6" /></>,
+    keluar: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" /></>,
+    menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  };
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {gambar[nama] || gambar.dashboard}
+    </svg>
   );
 }
 
 function Kartu({ judul, nilai, sub }) {
   return (
-    <div style={{ background: 'rgba(255,255,255,.85)', border: '1px solid #fff', borderRadius: 18, padding: 16, boxShadow: '0 10px 30px rgba(95,63,200,.10)' }}>
+    <div style={{ background: 'rgba(255,255,255,.9)', border: '1px solid #fff', borderRadius: 18, padding: 16, boxShadow: '0 10px 30px rgba(95,63,200,.10)' }}>
       <div style={{ color: UNGU_TUA, fontWeight: 700, fontSize: 13 }}>{judul}</div>
-      <div style={{ color: UNGU, fontSize: 32, fontWeight: 800 }}>{nilai}</div>
+      <div style={{ color: UNGU, fontSize: 30, fontWeight: 800 }}>{nilai}</div>
       {sub && <small style={{ color: '#6b7280' }}>{sub}</small>}
     </div>
   );
@@ -199,13 +240,13 @@ function Grafik({ grafik, maks }) {
   return (
     <section style={kotak}>
       <h2 style={judul}>Terbit per Bulan (6 bulan terakhir)</h2>
-      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14, height: 180 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, height: 180 }}>
         {grafik.map((d) => (
-          <div key={d.k} style={{ flex: 1, textAlign: 'center' }}>
+          <div key={d.k} style={{ flex: 1, minWidth: 0, textAlign: 'center' }}>
             <div style={{ height: 140, display: 'flex', alignItems: 'flex-end' }}>
               <div style={{ width: '100%', height: (d.jumlah / maks) * 100 + '%', minHeight: d.jumlah ? 4 : 0, background: `linear-gradient(${UNGU},${BIRU})`, borderRadius: '8px 8px 0 0' }} />
             </div>
-            <small style={{ color: '#6b7280' }}>{d.label} ({d.jumlah})</small>
+            <small style={{ color: '#6b7280', fontSize: 11 }}>{d.label} ({d.jumlah})</small>
           </div>
         ))}
       </div>
@@ -213,10 +254,8 @@ function Grafik({ grafik, maks }) {
   );
 }
 
-const kotak = { background: 'rgba(255,255,255,.85)', borderRadius: 18, padding: 18, marginTop: 14, boxShadow: '0 10px 30px rgba(95,63,200,.10)' };
+const kotak = { background: 'rgba(255,255,255,.9)', borderRadius: 18, padding: 18, marginTop: 14, boxShadow: '0 10px 30px rgba(95,63,200,.10)' };
 const judul = { fontSize: 17, color: UNGU_TUA, margin: '0 0 12px' };
-const judulBesar = { color: UNGU_TUA, fontSize: 24, margin: '0 0 16px' };
-const gridKartu = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 14 };
-const input = { height: 44, border: '1.5px solid #e5e7eb', borderRadius: 12, padding: '0 12px', font: 'inherit' };
+const gridKartu = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12 };
+const input = { height: 44, border: '1.5px solid #e5e7eb', borderRadius: 12, padding: '0 12px', font: 'inherit', width: '100%', boxSizing: 'border-box' };
 const tombol = { height: 44, border: 0, borderRadius: 12, background: UNGU, color: '#fff', fontWeight: 700, cursor: 'pointer' };
-const itemMenu = { display: 'block', width: '100%', textAlign: 'left', padding: '10px 12px', marginBottom: 4, border: 0, borderRadius: 10, background: 'transparent', cursor: 'pointer', font: 'inherit' };

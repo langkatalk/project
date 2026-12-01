@@ -2,29 +2,47 @@
 
 import { useEffect, useState } from 'react';
 import { getSupabase } from '../../lib/supabase';
-import '../styles/lpse-kartu.css';
 import '../styles/lpse-tabel.css';
+import '../styles/lpse-grid.css';
 
-const PER_HALAMAN = 10;
+function singkatRupiah(t) {
+  if (!t) return '-';
+  const angka = Number(String(t).replace(/[^0-9]/g, '').slice(0, -2));
+  if (!angka) return t;
+  if (angka >= 1e9) return 'Rp ' + (angka / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' miliar';
+  if (angka >= 1e6) return 'Rp ' + (angka / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' juta';
+  return 'Rp ' + angka.toLocaleString('id-ID');
+}
 
 export default function LpseKartu({ jenis }) {
+  const [ukuran, setUkuran] = useState(80);
   const [hal, setHal] = useState(0);
   const [data, setData] = useState(null);
   const [total, setTotal] = useState(0);
   const [err, setErr] = useState('');
+  const [terpilih, setTerpilih] = useState(null);
 
-  const totalHal = Math.max(1, Math.ceil(total / PER_HALAMAN));
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 640px)');
+    const atur = () => { setUkuran(mq.matches ? 40 : 80); setHal(0); };
+    atur();
+    mq.addEventListener('change', atur);
+    return () => mq.removeEventListener('change', atur);
+  }, []);
+
+  const totalHal = Math.max(1, Math.ceil(total / ukuran));
 
   useEffect(() => {
     let batal = false;
     (async () => {
       const sb = getSupabase();
       if (!sb) { setErr('Koneksi ke database belum siap.'); return; }
+      const dari = hal * ukuran;
       const r = await sb.from('lpse_paket')
-        .select('kode, nama_tampil, kartu', { count: 'exact' })
+        .select('kode, jenis, nama_tampil, tahap, kartu', { count: 'exact' })
         .eq('jenis', jenis)
         .order('tanggal_paket', { ascending: false, nullsFirst: false })
-        .range(hal * PER_HALAMAN, hal * PER_HALAMAN + PER_HALAMAN - 1);
+        .range(dari, dari + ukuran - 1);
       if (batal) return;
       if (r.error) { setErr('Data belum bisa dimuat. Coba lagi sebentar lagi.'); return; }
       setErr('');
@@ -32,7 +50,7 @@ export default function LpseKartu({ jenis }) {
       setTotal(r.count || 0);
     })();
     return () => { batal = true; };
-  }, [jenis, hal]);
+  }, [jenis, hal, ukuran]);
 
   function pindah(ke) {
     if (ke < 0 || ke >= totalHal || ke === hal) return;
@@ -44,61 +62,25 @@ export default function LpseKartu({ jenis }) {
   if (!data) return <p className="pb-penjelasan">Memuat paket…</p>;
   if (data.length === 0) return <p className="pb-penjelasan">Belum ada paket.</p>;
 
-  const status = <span style={{ fontWeight: 700, color: '#B45309' }}>On Proses</span>;
-
   return (
     <div>
       <p className="pb-diperbarui">{total.toLocaleString('id-ID')} paket</p>
 
-      <div className="pb-tabel-wrap">
-        <table className="lk-tabel">
-          <thead>
-            <tr>
-              <th className="lk-c-nama">Nama tender</th>
-              <th className="lk-c-metode lk-hide-hp">Metode</th>
-              <th className="lk-c-sumber lk-hide-hp">Sumber dana</th>
-              <th className="lk-c-satuan lk-hide-hp">Satuan kerja</th>
-              <th className="lk-c-tgl lk-hide-hp">Tanggal</th>
-              <th className="lk-c-lokasi lk-hide-hp">Lokasi</th>
-              <th className="lk-c-hps lk-angka">HPS / Pagu</th>
-              <th className="lk-c-pemenang">Pemenang</th>
-              <th className="lk-c-harga lk-angka">Harga terkoreksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.map((r) => {
-              const k = r.kartu || {};
-              const sudahKontrak = Boolean(k.pemenang);
-              return (
-                <tr key={r.kode}>
-                  <td className="lk-c-nama">
-                    <span className="lk-nama">{k.judul || r.nama_tampil}</span>
-                    <span className="lk-kode">Kode {r.kode}</span>
-                  </td>
-                  <td className="lk-c-metode lk-hide-hp">{k.metode || '-'}</td>
-                  <td className="lk-c-sumber lk-hide-hp">{k.sumber_dana || '-'}</td>
-                  <td className="lk-c-satuan lk-hide-hp">{k.satuan_kerja || '-'}</td>
-                  <td className="lk-c-tgl lk-hide-hp">{k.tanggal || '-'}</td>
-                  <td className="lk-c-lokasi lk-hide-hp">{k.lokasi || '-'}</td>
-                  <td className="lk-c-hps lk-hps">
-                    {k.hps ? (
-                      k.hps
-                    ) : (
-                      <>
-                        {k.pagu || '-'}
-                        <span className="lk-kecil" style={{ display: 'block', fontWeight: 400, fontSize: 10 }}>
-                          pagu (HPS belum ada)
-                        </span>
-                      </>
-                    )}
-                  </td>
-                  <td className="lk-c-pemenang">{sudahKontrak ? k.pemenang : status}</td>
-                  <td className="lk-c-harga lk-angka">{sudahKontrak ? (k.harga || '-') : status}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+      <div className="lk-grid">
+        {data.map((r) => {
+          const k = r.kartu || {};
+          const selesai = Boolean(k.pemenang);
+          return (
+            <button key={r.kode} type="button" className="lk-kartu" onClick={() => setTerpilih(r)}>
+              <span className="lk-kartu-judul">{k.judul || r.nama_tampil}</span>
+              <span className="lk-kartu-pagu">{singkatRupiah(k.pagu)}</span>
+              <span className="lk-kartu-meta">{k.tanggal || '-'}</span>
+              <span className={'lk-status ' + (selesai ? 'selesai' : 'proses')}>
+                {selesai ? 'Pemenang ditetapkan' : 'Sedang berjalan'}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <nav className="lk-pagi" aria-label="Halaman paket">
@@ -110,6 +92,61 @@ export default function LpseKartu({ jenis }) {
           Next ›
         </button>
       </nav>
+
+      {terpilih && <DetailPaket r={terpilih} onTutup={() => setTerpilih(null)} />}
+    </div>
+  );
+}
+
+function DetailPaket({ r, onTutup }) {
+  const k = r.kartu || {};
+
+  useEffect(() => {
+    const esc = (e) => { if (e.key === 'Escape') onTutup(); };
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [onTutup]);
+
+  const baris = [
+    ['Kode paket', r.kode],
+    ['Satuan kerja', k.satuan_kerja],
+    ['Lokasi', k.lokasi],
+    ['Metode', k.metode],
+    ['Sumber dana', k.sumber_dana],
+    ['Tanggal', k.tanggal],
+    ['Pagu', k.pagu],
+    ['HPS', k.hps],
+    ['Pemenang', k.pemenang || 'Belum ditetapkan'],
+    ['Harga terkoreksi', k.harga || 'Belum ada'],
+    ['Tahap', r.tahap],
+  ];
+
+  const linkLpse = r.jenis === 'nontender'
+    ? 'https://spse.inaproc.id/langkatkab/nontender'
+    : 'https://spse.inaproc.id/langkatkab/lelang/' + r.kode + '/pengumumanlelang';
+
+  return (
+    <div className="lk-overlay" onClick={onTutup} role="presentation">
+      <div className="lk-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        <div className="lk-modal-atas">
+          <h3 className="lk-modal-judul">{k.judul || r.nama_tampil}</h3>
+          <button type="button" className="lk-tutup" onClick={onTutup} aria-label="Tutup">×</button>
+        </div>
+
+        {baris.map(([label, nilai]) => (
+          <div key={label} className="lk-detail-baris">
+            <span>{label}</span>
+            <span>{nilai || '-'}</span>
+          </div>
+        ))}
+
+        <a className="lk-lihat-lpse" href={linkLpse} target="_blank" rel="noopener">
+          Lihat di LPSE Kabupaten Langkat ↗
+        </a>
+        <p className="lk-sumber">
+          Sumber: LPSE Kabupaten Langkat (spse.inaproc.id/langkatkab). Data disalin apa adanya dari sumber tersebut.
+        </p>
+      </div>
     </div>
   );
 }

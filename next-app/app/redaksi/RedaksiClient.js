@@ -35,7 +35,7 @@ function menuUntuk(r) {
   if (r === 'direktur' || r === 'pemred') {
     m.push({ id: 'breaking', nama: 'Breaking News' }, { id: 'halaman', nama: 'Halaman Legal' });
   }
-  m.push({ id: 'profil', nama: 'Profil Saya' });
+  
   return m;
 }
 
@@ -334,8 +334,7 @@ export default function RedaksiClient() {
       <div className="rd-konten">
         <header className="rd-atas">
           <div>
-            <h1 className="rd-atas-judul">{aktif.nama}</h1>
-            <p className="rd-atas-sub">Halo, {namaTampil}</p>
+            <h1 className="rd-atas-judul">{aktif.id === 'overview' ? 'Halo, ' + namaTampil : aktif.nama}</h1>
           </div>
           <div className="rd-aksi-kanan">
             {STAF.includes(profil.role) && (
@@ -344,7 +343,7 @@ export default function RedaksiClient() {
               </button>
             )}
             <a className="rd-btn-utama" href="/tulis"><Ikon nama="tulis" /> Tulis</a>
-            <div className="rd-profil-kecil">
+            <a className="rd-profil-kecil" href="/profil" title="Buka profil saya">
               {profil.avatar_url
                 ? <img className="rd-av-foto rd-av-sedang" src={profil.avatar_url} alt="" />
                 : <span className="rd-av rd-av-sedang">{inisial}</span>}
@@ -352,7 +351,7 @@ export default function RedaksiClient() {
                 <b>{namaTampil}</b>
                 <small>{peran}</small>
               </span>
-            </div>
+            </a>
           </div>
         </header>
 

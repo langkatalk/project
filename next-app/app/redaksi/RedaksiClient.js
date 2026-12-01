@@ -22,6 +22,7 @@ const m = [{ id: 'overview', nama: 'Overview' }, { id: 'naskah', nama: 'Naskah' 
   if (r === 'direktur' || r === 'pemred') m.push({ id: 'iklan', nama: 'Iklan' });
   if (r === 'direktur') {
     m.push(
+      { id: 'lpse', nama: 'LPSE' },
       { id: 'pengguna', nama: 'Manajemen Akses' },
       { id: 'pengaturan', nama: 'Pengaturan Situs' },
       { id: 'zona', nama: 'Zona PIN' },
@@ -318,7 +319,7 @@ export default function RedaksiClient() {
         </nav>
 
 <section className="rd-isi">
-  {['overview', 'naskah', 'komentar', 'log', 'pengguna', 'breaking', 'iklan', 'halaman', 'pengaturan', 'kategori', 'zona', 'notifikasi', 'profil'].includes(aktif.id) ? (
+  {['overview', 'lpse' , 'naskah', 'komentar', 'log', 'pengguna', 'breaking', 'iklan', 'halaman', 'pengaturan', 'kategori', 'zona', 'notifikasi', 'profil'].includes(aktif.id) ? (
     <IsiRedaksi tab={aktif.id} profil={profil} kabarkan={kabarkan} goTab={setTab} onProfilBaru={setProfil} />
   ) : (
     <section className="rd-kotak">

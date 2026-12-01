@@ -13,7 +13,9 @@ export const metadata = {
     description: 'Prakiraan cuaca dan peringatan dini per kecamatan di Kabupaten Langkat, bersumber dari BMKG.',
     url: 'https://langkatalk.my.id/pantau-cuaca',
     type: 'website',
+    images: [{ url: 'https://langkatalk.my.id/supabase/storage/v1/object/public/pin-kartu/cuaca.webp', width: 1200, height: 630 }],
   },
+  twitter: { card: 'summary_large_image', images: ['https://langkatalk.my.id/supabase/storage/v1/object/public/pin-kartu/cuaca.webp'] },
 };
 
 function waktuWib(iso) {

@@ -345,7 +345,11 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAw
   return (
     <>
       <header className="lk-header">
-        <span className="lk-kiri"><Cari /></span>
+        <span className="lk-kiri">
+          <MenuHp bagian="beranda" onPilih={pilihKategori} />
+          <Cari />
+          <MenuHp bagian="kategori" kategori={kategori} filter={filter} onPilih={pilihKategori} />
+        </span>
         <span id="headerAkun">
           {akun === 'tamu' && <a className="btn btn-utama btn-kecil" href="/redaksi">Masuk</a>}
           {akun && akun !== 'tamu' && (
@@ -379,8 +383,6 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAw
             </button>
           ))}
       </nav>
-
-        <MenuHp kategori={kategori} filter={filter} onPilih={pilihKategori} />
         
       <BreakingSlider />
       <div hidden={filter !== ''}>{zona}</div>

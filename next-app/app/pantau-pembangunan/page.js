@@ -45,7 +45,7 @@ export default function Halaman() {
 
         <section className="pc-kaca pb-disklaimer">
           <p><b>Sumber data:</b> LPSE Kabupaten Langkat (<a href="https://spse.inaproc.id/langkatkab" target="_blank" rel="noopener">spse.inaproc.id/langkatkab</a>) dan SIRUP Kabupaten Langkat (<a href="https://sirup.inaproc.id/sirup/rekap/klpd/D519" target="_blank" rel="noopener">sirup.inaproc.id</a>). Data disalin dari sumber tersebut apa adanya dan tidak diubah.</p>
-          <p><b>Pembaruan:</b> Data diperbarui otomatis sekali sehari. Paket yang baru tayang di LPSE akan muncul sebagai kartu baru.</p>
+          <p><b>Pembaruan:</b> Data diperbarui secara berkala dari sumber resmi.</p>
           <p>Untuk kepastian, cek langsung di sumbernya.</p>
         </section>
       </main>

@@ -1,0 +1,116 @@
+.lk-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lk-kartu {
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 150px;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 24px rgba(45, 92, 240, 0.12);
+  transition: transform 0.15s;
+}
+.lk-kartu:hover { transform: translateY(-2px); }
+
+.lk-kartu-judul {
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.3;
+  color: #0d0a2c;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lk-kartu-pagu {
+  margin-top: auto;
+  font-weight: 800;
+  font-size: 20px;
+  color: #5a2fcf;
+}
+.lk-kartu-meta { font-size: 12px; color: #4a4a6a; }
+
+.lk-status {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.lk-status.proses { background: #fff1e0; color: #b45309; }
+.lk-status.selesai { background: #dcfce7; color: #166534; }
+
+.lk-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(13, 10, 44, 0.45);
+}
+.lk-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  overflow: auto;
+  padding: 22px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.lk-modal-atas {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.lk-modal-judul { font-size: 18px; font-weight: 800; color: #0d0a2c; line-height: 1.3; }
+.lk-tutup {
+  font-size: 22px;
+  line-height: 1;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #4a4a6a;
+}
+.lk-detail-baris {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 14px;
+  border-bottom: 1px solid rgba(45, 92, 240, 0.12);
+}
+.lk-detail-baris span:first-child { color: #4a4a6a; }
+.lk-lihat-lpse {
+  display: inline-block;
+  margin-top: 14px;
+  font-weight: 700;
+  color: #2d5cf0;
+}
+.lk-sumber { margin-top: 12px; font-size: 12px; color: #4a4a6a; }
+
+@media (max-width: 640px) {
+  .lk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .lk-kartu { min-height: 120px; padding: 10px; }
+  .lk-kartu-judul { font-size: 12px; }
+  .lk-kartu-pagu { font-size: 14px; }
+  .lk-kartu-meta, .lk-status { font-size: 10px; }
+  .lk-overlay { align-items: flex-end; padding: 0; }
+  .lk-modal { max-height: 90vh; border-radius: 22px 22px 0 0; }
+}

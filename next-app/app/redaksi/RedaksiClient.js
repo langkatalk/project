@@ -17,7 +17,7 @@ const KUNCI_AKTIF = 'lk_aktif_terakhir';
 const BATAS_MS = 20 * 60 * 1000;
 
 function menuUntuk(r) {
-  const m = [{ id: 'naskah', nama: 'Naskah' }];
+const m = [{ id: 'overview', nama: 'Overview' }, { id: 'naskah', nama: 'Naskah' }];
   if (STAF.includes(r)) m.push({ id: 'komentar', nama: 'Komentar' }, { id: 'notifikasi', nama: 'Notifikasi' });
   if (r === 'direktur' || r === 'pemred') m.push({ id: 'iklan', nama: 'Iklan' });
   if (r === 'direktur') {
@@ -54,7 +54,7 @@ async function ambilProfil(sb, userId) {
 export default function RedaksiClient() {
   const [mode, setMode] = useState('cek'); // cek | masuk | sandi | app
   const [profil, setProfil] = useState(null);
-  const [tab, setTab] = useState('naskah');
+  const [tab, setTab] = useState('overview');
   const [err, setErr] = useState('');
   const [toast, setToast] = useState('');
   const [masuk, setMasuk] = useState({ email: '', sandi: '', busy: false });
@@ -318,7 +318,7 @@ export default function RedaksiClient() {
         </nav>
 
 <section className="rd-isi">
-  {['naskah', 'komentar', 'log', 'pengguna', 'breaking', 'iklan', 'halaman', 'pengaturan', 'kategori', 'zona', 'notifikasi', 'profil'].includes(aktif.id) ? (
+  {['overview', 'naskah', 'komentar', 'log', 'pengguna', 'breaking', 'iklan', 'halaman', 'pengaturan', 'kategori', 'zona', 'notifikasi', 'profil'].includes(aktif.id) ? (
     <IsiRedaksi tab={aktif.id} profil={profil} kabarkan={kabarkan} goTab={setTab} onProfilBaru={setProfil} />
   ) : (
     <section className="rd-kotak">

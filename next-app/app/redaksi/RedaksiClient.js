@@ -291,6 +291,9 @@ export default function RedaksiClient() {
           <span><b>Ruang Redaksi</b><small>Langkatalk</small></span>
         </a>
 <div className="rd-aksi-kanan">
+  {STAF.includes(profil.role) && (
+    <button type="button" className={'btn btn-kecil' + (aktif.id === 'notifikasi' ? ' btn-utama' : '')} onClick={() => setTab('notifikasi')}>Notifikasi</button>
+  )}
   <a className="btn btn-utama btn-kecil" href="/tulis">+ Tulis</a>
   <button type="button" className="btn btn-keluar btn-kecil" onClick={keluar}>Keluar</button>
 </div>
@@ -311,7 +314,7 @@ export default function RedaksiClient() {
         </section>
 
         <nav className="rd-tab" aria-label="Menu redaksi">
-          {menu.map((m) => (
+          {menu.filter((m) => m.id !== 'notifikasi').map((m) => (
             <button key={m.id} type="button" className={m.id === aktif.id ? 'on' : ''} onClick={() => setTab(m.id)}>
               {m.nama}
             </button>

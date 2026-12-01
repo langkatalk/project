@@ -68,9 +68,8 @@ async function potong(file, w, h) {
     canvas.width = w;
     canvas.height = h;
     canvas.getContext('2d').drawImage(img, sx, sy, cw, ch, 0, 0, w, h);
-    let blob = await keBlob(canvas, 'image/webp', 0.85);
-    let ext = 'webp';
-    if (!blob || blob.type !== 'image/webp') { blob = await keBlob(canvas, 'image/jpeg', 0.85); ext = 'jpg'; }
+    let blob = await keBlob(canvas, 'image/jpeg', 0.85);
+    let ext = 'jpg';
     if (!blob) throw new Error('Gagal memproses gambar.');
     return { blob, ext };
   } finally {
@@ -309,6 +308,9 @@ function KartuPin({ p, i, jumlah, kabarkan, muat }) {
         </div>
       </div>
 
+            <label className="rd-label">Ganti gambar (otomatis dipotong 1200 × 630 px)
+        <input type="file" accept="image/*" onChange={(e) => gantiGambar(p, e.target.files[0], kabarkan, muat, e.target)} />
+      </label>
       <label className="rd-label">Judul<input type="text" value={judul} onChange={(e) => setJudul(e.target.value)} /></label>
       <label className="rd-label">Deskripsi singkat<input type="text" value={deskripsi} onChange={(e) => setDeskripsi(e.target.value)} /></label>
       {p.kunci !== 'cuaca' && (
@@ -333,6 +335,30 @@ function KartuPin({ p, i, jumlah, kabarkan, muat }) {
       </div>
     </article>
   );
+}
+
+async function gantiGambar(p, file, kabarkan, muat, input) {
+  if (!file) return;
+  if (!/^image\//.test(file.type)) { input.value = ''; return kabarkan('Pilih file gambar.'); }
+  const sb = getSupabase();
+  try {
+    kabarkan('Mengunggah gambar…');
+    const hasil = await potong(file, 1200, 630);
+    const path = p.kunci + '-' + Date.now().toString(36) + '.' + hasil.ext;
+    const up = await sb.storage.from('pin-kartu').upload(path, hasil.blob, {
+      contentType: hasil.blob.type, cacheControl: '31536000', upsert: false,
+    });
+    if (up.error) throw new Error('Unggah gambar gagal: ' + up.error.message);
+    const url = sb.storage.from('pin-kartu').getPublicUrl(path).data.publicUrl;
+    const r = await sb.from('pin_kartu').update({ gambar_url: url }).eq('kunci', p.kunci);
+    if (r.error) throw new Error('Gagal menyimpan gambar: ' + r.error.message);
+    kabarkan('Gambar PIN diperbarui');
+    muat();
+  } catch (e) {
+    kabarkan(e.message || 'Gagal mengganti gambar');
+  } finally {
+    input.value = '';
+  }
 }
 
 async function geserPin(p, i, arah, jumlah, kabarkan, muat) {
@@ -377,7 +403,7 @@ export function ZonaPinRedaksi({ kabarkan }) {
     try {
       if (baru.file) {
         if (!/^image\//.test(baru.file.type)) throw new Error('Pilih file gambar.');
-        const hasil = await potong(baru.file, 1200, 600);
+        const hasil = await potong(baru.file, 1200, 630);
         const up = await sb.storage.from('pin-kartu').upload(kunci + '.' + hasil.ext, hasil.blob, {
           contentType: hasil.blob.type, cacheControl: '31536000', upsert: false,
         });
@@ -415,7 +441,7 @@ export function ZonaPinRedaksi({ kabarkan }) {
   return (
     <section className="rd-kotak">
       <h2>Zona PIN</h2>
-      <p className="rd-catatan">PIN tampil di beranda sebagai kartu. Gambar otomatis dipotong 2:1 (1200 × 600 px).</p>
+      <p className="rd-catatan">PIN tampil di beranda sebagai kartu. Gambar otomatis dipotong 2:1 (1200 × 630 px).</p>
 
       {daftar.map((p, i) => (
         <KartuPin key={p.kunci + (p.updated_at || '')} p={p} i={i} jumlah={daftar.length} kabarkan={kabarkan} muat={muat} />

@@ -3,6 +3,7 @@
 // Isi menu Naskah, Komentar, dan Log di Ruang Redaksi.
 // Perubahan status naskah lewat fungsi resmi di database (advance_article, dst.).
 
+import StatistikOverview from './StatistikOverview';
 import { useEffect, useState } from 'react';
 import { getSupabase } from '../../lib/supabase';
 import AksesRedaksi from './AksesRedaksi';
@@ -343,5 +344,6 @@ export default function IsiRedaksi({ tab, profil, kabarkan, goTab, onProfilBaru 
   if (tab === 'zona') return <ZonaPinRedaksi kabarkan={kabarkan} />;
   if (tab === 'notifikasi') return <NotifikasiRedaksi profil={profil} goTab={goTab} />;
   if (tab === 'profil') return <ProfilSaya profil={profil} kabarkan={kabarkan} onProfilBaru={onProfilBaru} />;
+  if (tab === 'overview') return <StatistikOverview />;
   return null;
 }

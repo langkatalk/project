@@ -1,6 +1,6 @@
 .lk-grid {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -106,7 +106,7 @@
 .lk-sumber { margin-top: 12px; font-size: 12px; color: #4a4a6a; }
 
 @media (max-width: 640px) {
-  .lk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .lk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .lk-kartu { min-height: 120px; padding: 10px; }
   .lk-kartu-judul { font-size: 12px; }
   .lk-kartu-pagu { font-size: 14px; }

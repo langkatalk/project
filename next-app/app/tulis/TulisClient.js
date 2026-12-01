@@ -11,7 +11,7 @@ const RUBRIK_CADANGAN = ['Investigasi', 'Ruang Gelap', 'Politik', 'Panggung', 'E
 const KUNCI_LOKAL = 'lk_tulis_draf_v2';
 const BATAS_MENTAH = 1024 * 1024;
 const COVER_W = 1200;
-const COVER_H = 600;
+const COVER_H = 630;
 const COVER_MAX_KB = 300;
 const MIN_KATA = 50;
 const SITUS = 'https://langkatalk.my.id';
@@ -140,16 +140,16 @@ async function prosesCover(file) {
     const sw = img.naturalWidth;
     const sh = img.naturalHeight;
     let sx = 0, sy = 0, cw = sw, ch = sh;
-    if (sw / sh > 2) { cw = sh * 2; sx = (sw - cw) / 2; } else { ch = sw / 2; sy = (sh - ch) / 2; }
+    const rasio = COVER_W / COVER_H;
+    if (sw / sh > rasio) { cw = sh * rasio; sx = (sw - cw) / 2; } else { ch = sw / rasio; sy = (sh - ch) / 2; }
 
     const canvas = document.createElement('canvas');
     canvas.width = COVER_W;
     canvas.height = COVER_H;
     canvas.getContext('2d').drawImage(img, sx, sy, cw, ch, 0, 0, COVER_W, COVER_H);
 
-    let blob = await keBlob(canvas, 'image/webp', 0.8);
-    let ext = 'webp';
-    if (!blob || blob.type !== 'image/webp') { blob = await keBlob(canvas, 'image/jpeg', 0.8); ext = 'jpg'; }
+    let blob = await keBlob(canvas, 'image/jpeg', 0.85);
+    let ext = 'jpg';
     if (!blob) throw new Error('Gagal mengompres gambar.');
     return { blob, ext, asliLebar: sw };
   } finally {
@@ -440,7 +440,7 @@ export default function TulisClient() {
       const url = sb.storage.from('articles').getPublicUrl(path).data.publicUrl;
       set('cover_url', url);
 
-      let pesan = '1200 × 600 px • ' + kb + ' KB • Rasio 2:1 ✓';
+      let pesan = '1200 × 630 px • ' + kb + ' KB ✓';
       if (hasil.asliLebar < COVER_W) pesan += ' • Gambar asli lebih kecil dari 1200 px, hasilnya kurang tajam.';
       if (kb > COVER_MAX_KB) pesan += ' • Lebih dari ' + COVER_MAX_KB + ' KB, pertimbangkan gambar yang lebih sederhana.';
       setInfoCover(pesan);

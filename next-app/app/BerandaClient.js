@@ -11,6 +11,7 @@ import AdSlot from './components/AdSlot';
 import Cari from './components/Cari';
 import Komentar from './components/Komentar';
 import MenuHp from './components/MenuHp';
+import './components/beranda-atas.css';
 
 const REGEX_EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -344,14 +345,7 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAw
   return (
     <>
       <header className="lk-header">
-        <a className="lk-logo" href="/">
-          <img src="/favicon.png" alt="" width={28} height={28} />
-          <span>
-            <b>Langkatalk</b>
-            <small>Menghubungkan Cerita Langkat</small>
-          </span>
-        </a>
-        <Cari />
+        <span className="lk-kiri"><Cari /></span>
         <span id="headerAkun">
           {akun === 'tamu' && <a className="btn btn-utama btn-kecil" href="/redaksi">Masuk</a>}
           {akun && akun !== 'tamu' && (
@@ -364,6 +358,11 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAw
           )}
         </span>
       </header>
+      <div className="lk-logo-besar">
+        <a href="/">
+          <img src="/logo-landscape.png" alt="Langkatalk, Menghubungkan Cerita Langkat" width={1200} height={400} />
+        </a>
+      </div>
       {ticker}
       <nav className="lk-chips" aria-label="Kategori berita">
         {[{ nama: 'Semua', nilai: '' }]

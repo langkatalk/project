@@ -6,6 +6,15 @@ import '../styles/lpse-kartu.css';
 
 const PER_HALAMAN = 16;
 
+function Baris({ label, kecil, children }) {
+  return (
+    <div className="lk-baris">
+      <span className="lk-label">{label}</span>
+      <span className={kecil ? 'lk-nilai-kecil' : 'lk-nilai'}>{children}</span>
+    </div>
+  );
+}
+
 export default function LpseKartu({ jenis }) {
   const [hal, setHal] = useState(0);
   const [data, setData] = useState(null);
@@ -47,34 +56,53 @@ export default function LpseKartu({ jenis }) {
     <div>
       <p className="pb-diperbarui">{total.toLocaleString('id-ID')} paket</p>
 
-      <div className="lk-grid-kartu">
+      <div className="lk-grid">
         {data.map((r) => {
           const k = r.kartu || {};
           const sudahKontrak = Boolean(k.pemenang);
           return (
-            <article key={r.kode} className="lk-kartu-lpse">
-              <h3 className="lk-kartu-judul">{k.judul || r.nama_tampil}</h3>
-              {k.sumber_dana && <p className="lk-kartu-kecil">Sumber dana: {k.sumber_dana}</p>}
-              {k.tanggal && <p className="lk-kartu-kecil">Dibuat: {k.tanggal}</p>}
-              {k.satuan_kerja && <p className="lk-kartu-kecil">{k.satuan_kerja}</p>}
-              {k.metode && <p className="lk-kartu-kecil-sekali">{k.metode}</p>}
-              {k.tahun_anggaran && <p className="lk-kartu-kecil">{k.tahun_anggaran}</p>}
-              <p className="lk-kartu-besar">{k.pagu || '-'}</p>
-              {k.lokasi && <p className="lk-kartu-kecil">{k.lokasi}</p>}
-              <p className="lk-kartu-besar">{sudahKontrak ? k.pemenang : 'On Proses'}</p>
-              <p className="lk-kartu-besar">{sudahKontrak ? k.harga : 'On Proses'}</p>
-              {sudahKontrak && k.alamat && <p className="lk-kartu-kecil">{k.alamat}</p>}
+            <article key={r.kode} className="lk-kartu">
+              <div className="lk-atas">
+                <span className="lk-label">Nama tender</span>
+                <h3 className="lk-judul">{k.judul || r.nama_tampil}</h3>
+              </div>
+
+              <div className="lk-isi">
+                <Baris label="Sumber dana" kecil>{k.sumber_dana}</Baris>
+                <Baris label="Tanggal pembuatan" kecil>{k.tanggal}</Baris>
+                <Baris label="Satuan kerja" kecil>{k.satuan_kerja}</Baris>
+                <Baris label="Metode pengadaan" kecil>{k.metode}</Baris>
+                <Baris label="Tahun anggaran" kecil>{k.tahun_anggaran}</Baris>
+                <Baris label="Lokasi pekerjaan" kecil>{k.lokasi}</Baris>
+              </div>
+
+              <div className="lk-pagu">
+                <span className="lk-label">Nilai pagu</span>
+                <span className="lk-harga">{k.pagu || '-'}</span>
+              </div>
+
+              <div className="lk-isi">
+                <Baris label="Pemenang">
+                  {sudahKontrak ? k.pemenang : <span className="lk-status">On Proses</span>}
+                </Baris>
+                <Baris label="Harga terkoreksi">
+                  {sudahKontrak ? k.harga : <span className="lk-status">On Proses</span>}
+                </Baris>
+                {sudahKontrak && <Baris label="Alamat" kecil>{k.alamat}</Baris>}
+              </div>
             </article>
           );
         })}
       </div>
 
-      <nav className="lp-pagi" aria-label="Halaman kartu">
-        <button type="button" className="lp-glass" onClick={() => pindah(hal - 1)} disabled={hal === 0}
-          aria-label="Halaman sebelumnya">‹ Sebelumnya</button>
-        <span className="lp-info">Halaman {hal + 1} dari {totalHal}</span>
-        <button type="button" className="lp-glass" onClick={() => pindah(hal + 1)} disabled={hal >= totalHal - 1}
-          aria-label="Halaman berikutnya">Next ›</button>
+      <nav className="lk-pagi" aria-label="Halaman kartu">
+        <button type="button" className="lk-tombol" onClick={() => pindah(hal - 1)} disabled={hal === 0}>
+          ‹ Sebelumnya
+        </button>
+        <span className="lk-info">Halaman {hal + 1} dari {totalHal}</span>
+        <button type="button" className="lk-tombol" onClick={() => pindah(hal + 1)} disabled={hal >= totalHal - 1}>
+          Next ›
+        </button>
       </nav>
     </div>
   );

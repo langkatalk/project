@@ -11,7 +11,6 @@ export const metadata = {
   metadataBase: new URL('https://langkatalk.my.id'),
   title: 'Langkatalk',
   description: 'Menghubungkan Cerita Langkat',
-  icons: { icon: '/favicon.png' },
 };
 
 export default function RootLayout({ children }) {

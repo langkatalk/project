@@ -22,6 +22,7 @@ const METRIK = [
 ];
 
 const NAMA_BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const JEDA_LIVE_MS = 3000; // cek data baru setiap 3 detik
 
 function tanggalJkt(d) {
   return d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' }); // YYYY-MM-DD
@@ -70,13 +71,18 @@ function labelBucket(b, mode) {
   return b;
 }
 
+// Tanda ringkas untuk mengecek apakah data benar-benar berubah
+function tandaData(arr) {
+  if (!arr) return '';
+  return arr.length + '|' + (arr[0] ? arr[0].waktu : '') + '|' + (arr[arr.length - 1] ? arr[arr.length - 1].waktu : '');
+}
+
 export default function StatistikOverview() {
   const [mode, setMode] = useState('harian');
   const [metrik, setMetrik] = useState('kunjungan');
   const [ev, setEv] = useState(null);
   const [err, setErr] = useState('');
 
-  // Data dimuat ulang saat mode berubah, dan setiap kali ada perubahan baru (live)
   useEffect(() => {
     const sb = getSupabase();
     if (!sb) { setErr('Koneksi belum siap.'); return; }
@@ -94,21 +100,18 @@ export default function StatistikOverview() {
       const gagal = k.error || l.error || c.error;
       if (gagal) { setErr('Statistik belum bisa dimuat: ' + gagal.message); return; }
       setErr('');
-      setEv([
+      const baru = [
         ...(k.data || []),
         ...(l.data || []).map((x) => ({ waktu: x.created_at, jenis: 'suka', perangkat: null })),
         ...(c.data || []).map((x) => ({ waktu: x.created_at, jenis: 'komentar', perangkat: null })),
-      ]);
+      ];
+      // Hanya perbarui tampilan kalau ada data yang benar-benar berubah
+      setEv((lama) => (lama && tandaData(lama) === tandaData(baru) ? lama : baru));
     }
 
     muat();
-    const kanal = sb.channel('overview-' + mode)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'kejadian' }, muat)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'likes' }, muat)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'comments' }, muat)
-      .subscribe();
-
-    return () => { batal = true; sb.removeChannel(kanal); };
+    const timer = setInterval(muat, JEDA_LIVE_MS);
+    return () => { batal = true; clearInterval(timer); };
   }, [mode]);
 
   const hariIni = tanggalJkt(new Date());

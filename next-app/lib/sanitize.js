@@ -26,6 +26,12 @@ function escapeHtml(s) {
   ));
 }
 
+// Link lama dari editor: baca.html?s=slug  ->  /baca/slug
+function perbaikiLinkBaca(href) {
+  const m = /^baca\.html\?s=([^&#]+)/i.exec(String(href || ''));
+  return m ? '/baca/' + encodeURIComponent(decodeURIComponent(m[1])) : href;
+}
+
 export function bersihkanIsi(raw) {
   const teks = String(raw || '').trim();
   if (!teks) return '';
@@ -42,7 +48,9 @@ export function bersihkanIsi(raw) {
   return sanitizeHtml(teks, {
     allowedTags: TAG_BOLEH,
     allowedAttributes: {
-      a: ['href', 'title', 'rel', 'target'],
+      a: ['href', 'title', 'rel', 'target', 'class'],
+      div: ['class'],
+      span: ['class'],
       img: ['src', 'alt', 'width', 'height', 'loading', 'decoding'],
       iframe: ['src', 'width', 'height', 'allow', 'allowfullscreen', 'frameborder', 'loading', 'sandbox'],
       td: ['colspan', 'rowspan'],
@@ -53,10 +61,18 @@ export function bersihkanIsi(raw) {
     allowProtocolRelative: false,
     allowedIframeHostnames: HOST_EMBED,
     transformTags: {
-      a: (tag, attribs) => ({
-        tagName: 'a',
-        attribs: { ...attribs, rel: 'noopener nofollow', target: '_blank' },
-      }),
+      a: (tag, attribs) => {
+        const href = perbaikiLinkBaca(attribs.href);
+        const internal = href && href.startsWith('/');
+        const hasil = { ...attribs, href };
+        if (internal) {
+          delete hasil.target;
+        } else {
+          hasil.rel = 'noopener nofollow';
+          hasil.target = '_blank';
+        }
+        return { tagName: 'a', attribs: hasil };
+      },
       img: (tag, attribs) => ({
         tagName: 'img',
         attribs: {

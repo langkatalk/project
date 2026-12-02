@@ -20,7 +20,7 @@ const MENU_ISI = ['overview', 'lpse', 'naskah', 'komentar', 'log', 'pengguna', '
 
 function menuUntuk(r) {
   const m = [{ id: 'overview', nama: 'Overview' }, { id: 'naskah', nama: 'Naskah' }];
-  if (STAF.includes(r)) m.push({ id: 'komentar', nama: 'Komentar' }, { id: 'notifikasi', nama: 'Notifikasi' });
+  if (STAF.includes(r)) m.push({ id: 'notifikasi', nama: 'Notifikasi' });
   if (r === 'direktur' || r === 'pemred') m.push({ id: 'iklan', nama: 'Iklan' });
   if (r === 'direktur') {
     m.push(

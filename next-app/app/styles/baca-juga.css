@@ -1,0 +1,34 @@
+/* ===== Kartu "Baca juga" di dalam isi berita ===== */
+.bc-tubuh .lk-baca-juga {
+  margin: 1.4em 0;
+}
+.bc-tubuh .lk-baca-juga a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid #ECE8FF;
+  border-radius: 14px;
+  background: #fff;
+  text-decoration: none;
+  color: #1d1640;
+}
+.bc-tubuh .lk-baca-juga img {
+  width: 96px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex-shrink: 0;
+  margin: 0;
+}
+.bc-tubuh .lk-bj-label {
+  display: block;
+  font: 700 12px 'Plus Jakarta Sans', sans-serif;
+  color: #7c3aed;
+  margin-bottom: 2px;
+}
+.bc-tubuh .lk-bj-judul {
+  display: block;
+  font: 700 15px/1.4 'Plus Jakarta Sans', sans-serif;
+  color: #1d1640;
+}

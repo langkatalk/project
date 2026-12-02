@@ -43,3 +43,15 @@
   height: 64px;
   width: auto;
 }
+/* ===== Header: tombol Masuk tetap di kanan ===== */
+.bt-kanan {
+  grid-column: 3;
+}
+
+/* ===== Isi berita: lebar penuh, sejajar dengan judul dan gambar ===== */
+.bc-tubuh {
+  max-width: none;
+  padding: 0 15px;
+  text-align: justify;
+  hyphens: auto;
+}

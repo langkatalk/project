@@ -37,7 +37,6 @@ export default function BacaClient({ artikel, html, menit, terkait, tags, tangga
   const [jumlahSuka, setJumlahSuka] = useState(artikel.like_count || 0);
   const [simpan, setSimpan] = useState(false);
   const [komen, setKomen] = useState(null); // null = memuat, 'gagal', atau daftar
-  const [formSuka, setFormSuka] = useState(null); // null atau { nama, email, err, busy }
   const [fk, setFk] = useState({ nama: '', email: '', isi: '', err: '', busy: false });
   const [toast, setToast] = useState('');
 
@@ -72,6 +71,17 @@ export default function BacaClient({ artikel, html, menit, terkait, tags, tangga
     setTimeout(() => setToast(''), 2500);
   }
 
+  // Catat aksi pembaca (suka, bagikan) ke tabel kejadian untuk dashboard
+  function catatKejadian(jenis) {
+    const sb = getSupabase();
+    if (!sb) return;
+    sb.from('kejadian').insert({
+      jenis,
+      target: '/baca/' + (artikel.slug || id),
+      perangkat: idPerangkat(),
+    }).then(() => {}, () => {});
+  }
+
   function terapkanSuka(data) {
     const d = Array.isArray(data) ? data[0] : data;
     if (!d) return false;
@@ -84,41 +94,19 @@ export default function BacaClient({ artikel, html, menit, terkait, tags, tangga
     return on;
   }
 
+  // Suka bebas untuk siapa pun, tanpa nama atau email
   async function tanganiSuka() {
     const sb = getSupabase();
     if (!sb) return tampilkan('Koneksi belum siap');
 
-    if (suka) {
-      const r = await sb.rpc('suka_berita', {
-        p_article_id: id, p_device_id: idPerangkat(), p_nama: null, p_email: null,
-      });
-      if (!r.error) {
-        terapkanSuka(r.data);
-        tampilkan('Suka dibatalkan');
-        return;
-      }
-      if (!/Nama|Email/i.test(r.error.message)) return tampilkan('Gagal: ' + r.error.message);
-    }
-    setFormSuka({ nama: '', email: '', err: '', busy: false });
-  }
-
-  async function kirimSuka(e) {
-    e.preventDefault();
-    const nama = formSuka.nama.trim();
-    const email = formSuka.email.trim().toLowerCase();
-    if (nama.length < 3) return setFormSuka((f) => ({ ...f, err: 'Nama minimal 3 huruf.' }));
-    if (!REGEX_EMAIL.test(email)) return setFormSuka((f) => ({ ...f, err: 'Email belum benar.' }));
-
-    const sb = getSupabase();
-    setFormSuka((f) => ({ ...f, busy: true, err: '' }));
     const r = await sb.rpc('suka_berita', {
-      p_article_id: id, p_device_id: idPerangkat(), p_nama: nama, p_email: email,
+      p_article_id: id, p_device_id: idPerangkat(), p_nama: null, p_email: null,
     });
-    if (r.error) return setFormSuka((f) => ({ ...f, busy: false, err: r.error.message }));
+    if (r.error) return tampilkan('Gagal: ' + r.error.message);
 
     const on = terapkanSuka(r.data);
-    setFormSuka(null);
     tampilkan(on ? 'Berita disukai' : 'Suka dibatalkan');
+    if (on) catatKejadian('suka');
   }
 
   function toggleSimpan() {
@@ -132,6 +120,7 @@ export default function BacaClient({ artikel, html, menit, terkait, tags, tangga
 
   function bagi() {
     const url = window.location.origin + '/baca/' + encodeURIComponent(artikel.slug || id);
+    catatKejadian('bagi');
     if (navigator.share) {
       navigator.share({ title: artikel.title, url }).catch(() => {});
       return;
@@ -235,30 +224,6 @@ export default function BacaClient({ artikel, html, menit, terkait, tags, tangga
         <div className="bt-tag">
           {tags.map((t) => <span key={t}>#{t}</span>)}
         </div>
-      )}
-
-      {formSuka && (
-        <section className="bc-kartu bc-bagian">
-          <h2 className="sh-judul">Suka berita ini</h2>
-          <p className="sh-catatan">Isi nama dan email. Data ini hanya untuk redaksi dan tidak ditampilkan ke publik.</p>
-          <form className="sh-form" onSubmit={kirimSuka} noValidate>
-            <label className="sh-label">Nama
-              <input type="text" autoComplete="name" placeholder="Nama kamu (minimal 3 huruf)"
-                value={formSuka.nama}
-                onChange={(e) => { const v = e.target.value; setFormSuka((f) => ({ ...f, nama: v })); }} />
-            </label>
-            <label className="sh-label">Email
-              <input type="email" autoComplete="email" placeholder="nama@email.com"
-                value={formSuka.email}
-                onChange={(e) => { const v = e.target.value; setFormSuka((f) => ({ ...f, email: v })); }} />
-            </label>
-            <p className="sh-err">{formSuka.err}</p>
-            <div className="sh-tombol">
-              <button type="button" className="btn-tutup" onClick={() => setFormSuka(null)}>Batal</button>
-              <button type="submit" className="btn btn-utama" disabled={formSuka.busy}>Suka</button>
-            </div>
-          </form>
-        </section>
       )}
 
       <section className="bc-kartu bc-bagian" id="bagianKomentar">

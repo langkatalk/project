@@ -224,7 +224,10 @@ export default function StatistikOverview() {
                   <rect x={x} y={H - BAWAH - h} width={w} height={Math.max(h, v > 0 ? 3 : 0)} rx="6" fill="url(#ovGrad)">
                     <title>{labelBucket(b, mode)}: {v}</title>
                   </rect>
-                  {i % langkah === 0 && (
+                  {v > 0 && (
+                    <text x={x + w / 2} y={H - BAWAH - h - 6} textAnchor="middle" fontSize="11" fontWeight="700" fill="#161133">{v}</text>
+                  )}
+                  {(i % langkah === 0 || i === buckets.length - 1) && (
                     <text x={i * lebar + lebar / 2} y={H - 6} textAnchor="middle" className="ov-sumbu" fontSize="10">
                       {labelBucket(b, mode)}
                     </text>

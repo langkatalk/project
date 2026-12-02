@@ -111,3 +111,74 @@
 .bt-tombol-kat:hover { background: #F3F0FF; }
 .bt-chev { transition: transform .2s; }
 .bt-kat[open] .bt-chev { transform: rotate(180deg); }
+/* ===== Pencarian: tampilan modern ===== */
+.cari-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  border: 1px solid #E4DEFF;
+  background: #fff;
+  color: #1d1640;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background .15s;
+}
+.cari-btn:hover { background: #F3F0FF; }
+
+.cari-kaca {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 14px;
+  background: rgba(255,255,255,.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid #ECE8FF;
+  border-radius: 22px;
+  box-shadow: 0 18px 40px rgba(45,30,110,.14);
+}
+
+.cari-baris {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 6px 0 16px;
+  background: #F6F4FF;
+  border: 1.5px solid #E4DEFF;
+  border-radius: 16px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.cari-baris:focus-within {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 4px rgba(124,58,237,.15);
+}
+
+.cari-baris input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: 500 16px 'Plus Jakarta Sans', sans-serif;
+  color: #1d1640;
+  outline: none;
+  box-shadow: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.cari-baris input::placeholder { color: #8b86a8; }
+.cari-baris input::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+.cari-tutup {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 0;
+  background: #fff;
+  color: #1d1640;
+  font-size: 15px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.cari-tutup:hover { background: #ECE8FF; }

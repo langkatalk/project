@@ -129,14 +129,16 @@ export default async function Halaman({ params, searchParams }) {
             </div>
           </details>
         </div>
-        <a className="bt-logo" href="/">
-          <img src="/logo-landscape.png" alt="Langkatalk – Menghubungkan Cerita Langkat" width={260} height={70} />
-        </a>
+
         <div className="bt-kanan">
           <a className="btn btn-utama btn-kecil" href="/redaksi">Masuk</a>
         </div>
       </header>
 
+        <a className="bt-logo" href="/">
+          <img src="/logo-landscape.png" alt="Langkatalk – Menghubungkan Cerita Langkat" width={260} height={70} />
+        </a>
+              
       <div className="bt-wrap">
         <main className="bt-utama">
           <BacaClient

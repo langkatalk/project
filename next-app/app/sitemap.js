@@ -21,6 +21,7 @@ export default async function sitemap() {
         .select('id,slug,published_at')
         .eq('status', 'terbit')
         .is('deleted_at', null)
+        .eq('is_pin', false)
         .or('scheduled_at.is.null,scheduled_at.lte.' + iso)
         .order('published_at', { ascending: false })
         .limit(5000),

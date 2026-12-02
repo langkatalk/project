@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { getSupabase } from '../../lib/supabase';
 
 const JEDA_MS = 3600000; // satu jam per halaman per perangkat
+const POLA_BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|pingdom|uptime|monitor|curl|wget|python|java\//i;
 
 function idPerangkat() {
   try {
@@ -40,6 +41,7 @@ export default function Pelacak() {
 
   useEffect(() => {
     if (!path || path.startsWith('/redaksi') || path.startsWith('/tulis') || path.startsWith('/profil')) return;
+    if (navigator.webdriver || POLA_BOT.test(navigator.userAgent || '')) return;
     let batal = false;
     (async () => {
       const sb = getSupabase();

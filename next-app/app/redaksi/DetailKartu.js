@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { getSupabase } from '../../lib/supabase';
 
 const HARI = { harian: 1, mingguan: 7, bulanan: 30, tahunan: 365 };
+const KETERANGAN = { harian: '30 hari terakhir', mingguan: '12 minggu terakhir', bulanan: '12 bulan terakhir', tahunan: '5 tahun terakhir' };
 
 const JUDUL = {
   kunjungan: 'Kunjungan',
@@ -37,7 +38,7 @@ function waktuJkt(iso) {
   });
 }
 
-export default function DetailKartu({ kind, mode = 'harian', onTutup }) {
+export default function DetailKartu({ kind, mode = 'harian', dari: dariProp, onTutup }) {
   const [baris, setBaris] = useState(null);
   const [pesan, setPesan] = useState('');
 
@@ -51,7 +52,7 @@ export default function DetailKartu({ kind, mode = 'harian', onTutup }) {
     const sb = getSupabase();
     if (!sb) { setPesan('Koneksi belum siap.'); return; }
     let batal = false;
-    const dari = new Date(Date.now() - (HARI[mode] || 1) * 86400000).toISOString();
+    const dari = dariProp || new Date(Date.now() - (HARI[mode] || 1) * 86400000).toISOString();
 
     (async () => {
       let out = [];
@@ -115,14 +116,14 @@ export default function DetailKartu({ kind, mode = 'harian', onTutup }) {
     })();
 
     return () => { batal = true; };
-  }, [kind, mode]);
+  }, [kind, mode, dariProp]);
 
   return (
     <div className="bi-latar" role="dialog" aria-modal="true" aria-label={JUDUL[kind]}
       onClick={(e) => { if (e.target === e.currentTarget) onTutup(); }}>
       <div className="bi-kaca" style={{ maxWidth: 680 }}>
         <div className="bi-atas">
-          <h2>{JUDUL[kind] || kind} ({HARI[mode] === 1 ? 'hari ini' : mode})</h2>
+          <h2>{JUDUL[kind] || kind} ({KETERANGAN[mode] || mode})</h2>
           <button type="button" className="bi-tutup" onClick={onTutup} aria-label="Tutup">✕</button>
         </div>
 

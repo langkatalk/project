@@ -4,7 +4,7 @@ import '../styles/overview.css';
 import { useEffect, useState } from 'react';
 import { getSupabase } from '../../lib/supabase';
 
-const HARI = { harian: 1, mingguan: 7, bulanan: 30, tahunan: 365 };
+const HARI = { hari: 1, harian: 1, mingguan: 7, bulanan: 30, tahunan: 365 };
 const KETERANGAN = { harian: '30 hari terakhir', mingguan: '12 minggu terakhir', bulanan: '12 bulan terakhir', tahunan: '5 tahun terakhir' };
 
 const JUDUL = {

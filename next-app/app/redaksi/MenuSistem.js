@@ -607,6 +607,9 @@ export function ProfilSaya({ profil, kabarkan, onProfilBaru }) {
   }
 
   const inisial = (profil.full_name || profil.username || '?').trim().charAt(0).toUpperCase();
+  const NAMA_JABATAN = { direktur: 'Direktur', pemred: 'Pemimpin Redaksi', redaktur: 'Redaktur', editor: 'Editor', reporter: 'Reporter', kontributor: 'Kontributor' };
+  const jabatan = NAMA_JABATAN[profil.role] || profil.role || 'Kontributor';
+  const hariAktif = profil.created_at ? Math.max(1, Math.floor((Date.now() - new Date(profil.created_at).getTime()) / 86400000) + 1) : null;
 
   return (
     <>
@@ -624,10 +627,14 @@ export function ProfilSaya({ profil, kabarkan, onProfilBaru }) {
             <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={gantiFoto} />
           </label>
         </div>
+        <div className="rd-chips" style={{ marginTop: 14 }}>
+          <span className="rd-chip">{jabatan}</span>
+        </div>
         {stat && (
-          <div className="rd-chips" style={{ marginTop: 14 }}>
-            <span className="rd-chip">Terbit: {stat.terbit}</span>
-            <span className="rd-chip">Draf / proses: {stat.draf}</span>
+          <div className="rd-stat-grid">
+            <div className="rd-stat-kotak"><b>{stat.terbit}</b><span>Berita terbit</span></div>
+            <div className="rd-stat-kotak"><b>{stat.draf}</b><span>Draf / proses</span></div>
+            <div className="rd-stat-kotak"><b>{hariAktif ? hariAktif + ' hari' : '-'}</b><span>Aktif sejak {profil.created_at ? tgl(profil.created_at) : '-'}</span></div>
           </div>
         )}
       </section>

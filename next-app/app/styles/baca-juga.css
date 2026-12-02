@@ -316,3 +316,24 @@
   transition: transform .15s, box-shadow .15s;
 }
 .ov-kartu-klik:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(95, 63, 200, 0.14); }
+/* ===== Tombol hapus kartu LPSE (Direktur) dan status tender gagal ===== */
+.lk-kartu-wrap { position: relative; }
+.lk-hapus {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 0;
+  background: #dc2626;
+  color: #fff;
+  font-size: 12px;
+  line-height: 24px;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35);
+}
+.lk-hapus:hover { background: #b91c1c; }
+.lk-status.gagal { color: #b91c1c; background: #FEE2E2; }

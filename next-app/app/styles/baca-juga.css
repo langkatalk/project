@@ -80,3 +80,34 @@
   font: 800 18px 'Sora', sans-serif;
   color: #7c3aed;
 }
+/* ===== Tombol Beranda dan Kategori di header ===== */
+.bt-ikon-home {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #E4DEFF;
+  color: #1d1640;
+  transition: background .15s;
+}
+.bt-ikon-home:hover { background: #F3F0FF; }
+
+.bt-tombol-kat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid #E4DEFF;
+  background: #fff;
+  color: #1d1640;
+  font: 700 14px 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  list-style: none;
+  transition: background .15s;
+}
+.bt-tombol-kat::-webkit-details-marker { display: none; }
+.bt-tombol-kat:hover { background: #F3F0FF; }
+.bt-chev { transition: transform .2s; }
+.bt-kat[open] .bt-chev { transform: rotate(180deg); }

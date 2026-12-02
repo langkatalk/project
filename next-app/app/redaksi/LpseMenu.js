@@ -13,20 +13,33 @@ const KODE_CONSOLE = `(() => {
     tb.querySelectorAll('tr').forEach((tr) => {
       const cells = Array.from(tr.children).filter((c) => c.tagName === 'TH' || c.tagName === 'TD');
       if (!cells.length) return;
-      if (!cells.some((c) => c.tagName === 'TD')) { header = cells.map(t); return; }
-      if (cells[0].tagName === 'TH') {
-        for (let i = 0; i < cells.length - 1; i++) {
-          if (cells[i].tagName === 'TH' && cells[i + 1].tagName === 'TD') data[t(cells[i])] = t(cells[i + 1]);
-        }
+      const teks = cells.map(t);
+      if (teks.some((x) => /^(Nama Pemenang|Nama Peserta|Nama Penyedia|Nama Penawar)$/i.test(x))) {
+        header = teks;
         return;
       }
-      if (header) {
+      if (header && cells.length === header.length) {
         const o = {};
-        cells.forEach((c, i) => { o[header[i] || 'kolom' + i] = t(c); });
+        cells.forEach((c, i) => { o[header[i] || 'kolom' + i] = teks[i]; });
         daftar.push(o);
+        return;
       }
+      if (cells.length === 2) data[teks[0]] = teks[1];
     });
   });
+  const hasil = {
+    tab: t(document.querySelector('.nav-tabs .nav-link.active')),
+    url: location.href,
+    data,
+    daftar,
+  };
+  const teks = JSON.stringify(hasil);
+  console.log(teks);
+  navigator.clipboard.writeText(teks).then(
+    () => console.log('TERSALIN - tempel di menu LPSE'),
+    () => console.log('Gagal menyalin otomatis. Salin teks JSON di atas secara manual.'),
+  );
+})();`;
   const hasil = {
     tab: t(document.querySelector('.nav-tabs .nav-link.active')),
     url: location.href,

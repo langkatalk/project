@@ -1,6 +1,6 @@
 'use client';
 
-// Bagian interaktif halaman baca: suka, simpan, bagikan, komentar, dan kunjungan.
+// Bagian interaktif halaman baca: suka, simpan, komentar dan bagikan (jendela kaca), dan kunjungan.
 
 import { useEffect, useState } from 'react';
 import { getSupabase } from '../../../lib/supabase';
@@ -32,11 +32,15 @@ function idPerangkat() {
 
 export default function BacaClient({ artikel, html, menit, terkait, tags, tanggal }) {
   const id = artikel.id;
+  const tautan = typeof window !== 'undefined'
+    ? window.location.origin + '/baca/' + encodeURIComponent(artikel.slug || id)
+    : '';
 
   const [suka, setSuka] = useState(false);
   const [jumlahSuka, setJumlahSuka] = useState(artikel.like_count || 0);
   const [simpan, setSimpan] = useState(false);
-  const [komen, setKomen] = useState(null); // null = memuat, 'gagal', atau daftar
+  const [komen, setKomen] = useState(null);
+  const [panel, setPanel] = useState(null); // null | 'komentar' | 'bagi'
   const [fk, setFk] = useState({ nama: '', email: '', isi: '', err: '', busy: false });
   const [toast, setToast] = useState('');
 
@@ -54,10 +58,7 @@ export default function BacaClient({ artikel, html, menit, terkait, tags, tangga
       if (sb0) Promise.resolve(sb0.rpc('increment_view', { p_article_id: id })).catch(() => {});
     }
 
-    if (!sb0) {
-      setKomen([]);
-      return;
-    }
+    if (!sb0) { setKomen([]); return; }
     sb0.from('public_comments')
       .select('guest_name,body,created_at')
       .eq('article_id', id)
@@ -66,12 +67,19 @@ export default function BacaClient({ artikel, html, menit, terkait, tags, tangga
       .then((r) => { setKomen(r.error ? 'gagal' : (r.data || [])); });
   }, [id]);
 
+  // Tutup jendela dengan tombol Esc
+  useEffect(() => {
+    if (!panel) return;
+    const esc = (e) => { if (e.key === 'Escape') setPanel(null); };
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [panel]);
+
   function tampilkan(p) {
     setToast(p);
     setTimeout(() => setToast(''), 2500);
   }
 
-  // Catat aksi pembaca (suka, bagikan) ke tabel kejadian untuk dashboard
   function catatKejadian(jenis) {
     const sb = getSupabase();
     if (!sb) return;
@@ -94,16 +102,13 @@ export default function BacaClient({ artikel, html, menit, terkait, tags, tangga
     return on;
   }
 
-  // Suka bebas untuk siapa pun, tanpa nama atau email
   async function tanganiSuka() {
     const sb = getSupabase();
     if (!sb) return tampilkan('Koneksi belum siap');
-
     const r = await sb.rpc('suka_berita', {
       p_article_id: id, p_device_id: idPerangkat(), p_nama: null, p_email: null,
     });
     if (r.error) return tampilkan('Gagal: ' + r.error.message);
-
     const on = terapkanSuka(r.data);
     tampilkan(on ? 'Berita disukai' : 'Suka dibatalkan');
     if (on) catatKejadian('suka');
@@ -118,18 +123,24 @@ export default function BacaClient({ artikel, html, menit, terkait, tags, tangga
     tampilkan(on ? 'Berita disimpan' : 'Dihapus dari daftar simpan');
   }
 
-  function bagi() {
-    const url = window.location.origin + '/baca/' + encodeURIComponent(artikel.slug || id);
+  function bagiKe(jenis) {
     catatKejadian('bagi');
-    if (navigator.share) {
-      navigator.share({ title: artikel.title, url }).catch(() => {});
+    const judul = encodeURIComponent(artikel.title || '');
+    const url = encodeURIComponent(tautan);
+    if (jenis === 'salin') {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(tautan).then(() => tampilkan('Tautan disalin'));
+      } else {
+        tampilkan(tautan);
+      }
       return;
     }
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(url).then(() => tampilkan('Tautan disalin'));
-    } else {
-      tampilkan(url);
-    }
+    const alamat = {
+      wa: 'https://wa.me/?text=' + judul + '%20' + url,
+      fb: 'https://www.facebook.com/sharer/sharer.php?u=' + url,
+      x: 'https://twitter.com/intent/tweet?text=' + judul + '&url=' + url,
+    }[jenis];
+    if (alamat) window.open(alamat, '_blank', 'noopener');
   }
 
   async function kirimKomentar(e) {
@@ -194,10 +205,9 @@ export default function BacaClient({ artikel, html, menit, terkait, tags, tangga
         <div className="ig-aksi bc-aksi">
           <button type="button" className={'ig-ikon suka' + (suka ? ' aktif' : '')} onClick={tanganiSuka}
             aria-label="Suka" aria-pressed={suka} dangerouslySetInnerHTML={{ __html: IKON.hati }} />
-          <button type="button" className="ig-ikon"
-            onClick={() => document.getElementById('bagianKomentar').scrollIntoView({ behavior: 'smooth' })}
+          <button type="button" className="ig-ikon" onClick={() => setPanel('komentar')}
             aria-label="Komentar" dangerouslySetInnerHTML={{ __html: IKON.komen }} />
-          <button type="button" className="ig-ikon" onClick={bagi}
+          <button type="button" className="ig-ikon" onClick={() => setPanel('bagi')}
             aria-label="Bagikan" dangerouslySetInnerHTML={{ __html: IKON.kirim }} />
           <button type="button" className={'ig-ikon ig-simpan' + (simpan ? ' aktif' : '')} onClick={toggleSimpan}
             aria-label="Simpan" dangerouslySetInnerHTML={{ __html: IKON.simpan }} />
@@ -226,50 +236,77 @@ export default function BacaClient({ artikel, html, menit, terkait, tags, tangga
         </div>
       )}
 
-      <section className="bc-kartu bc-bagian" id="bagianKomentar">
-        <h2 className="sh-judul">Komentar</h2>
-        <div className="k-list">
-          {komen === null && <p className="sh-catatan">Memuat komentar…</p>}
-          {komen === 'gagal' && <p className="sh-catatan">Komentar belum bisa dimuat.</p>}
-          {Array.isArray(komen) && komen.length === 0 && (
-            <p className="sh-catatan">Belum ada komentar. Jadilah yang pertama.</p>
-          )}
-          {Array.isArray(komen) && komen.map((c, i) => (
-            <div key={i} className="k-item">
-              <b>{c.guest_name}</b>
-              <small>{tanggalIndo(c.created_at)}</small>
-              <p>{c.body}</p>
+      {panel === 'komentar' && (
+        <div className="bi-latar" role="dialog" aria-modal="true" aria-label="Komentar"
+          onClick={(e) => { if (e.target === e.currentTarget) setPanel(null); }}>
+          <div className="bi-kaca">
+            <div className="bi-atas">
+              <h2>Komentar</h2>
+              <button type="button" className="bi-tutup" onClick={() => setPanel(null)} aria-label="Tutup">✕</button>
             </div>
-          ))}
-        </div>
 
-        {artikel.allow_comment === false ? (
-          <p className="sh-catatan">Komentar ditutup untuk berita ini.</p>
-        ) : (
-          <form className="sh-form" onSubmit={kirimKomentar} noValidate>
-            <label className="sh-label">Nama
-              <input type="text" autoComplete="name" placeholder="Nama kamu (minimal 3 huruf)"
-                value={fk.nama}
-                onChange={(e) => { const v = e.target.value; setFk((f) => ({ ...f, nama: v })); }} />
-            </label>
-            <label className="sh-label">Email
-              <input type="email" autoComplete="email" placeholder="nama@email.com"
-                value={fk.email}
-                onChange={(e) => { const v = e.target.value; setFk((f) => ({ ...f, email: v })); }} />
-            </label>
-            <label className="sh-label">Komentar
-              <textarea rows={3} maxLength={500} placeholder="Tulis komentar (3–500 karakter)"
-                value={fk.isi}
-                onChange={(e) => { const v = e.target.value; setFk((f) => ({ ...f, isi: v })); }} />
-            </label>
-            <p className="sh-catatan">Email tidak ditampilkan ke publik. Komentar tampil setelah disetujui redaksi.</p>
-            <p className="sh-err">{fk.err}</p>
-            <div className="sh-tombol">
-              <button type="submit" className="btn btn-utama" disabled={fk.busy}>Kirim komentar</button>
+            <div className="bi-daftar">
+              {komen === null && <p className="sh-catatan">Memuat komentar…</p>}
+              {komen === 'gagal' && <p className="sh-catatan">Komentar belum bisa dimuat.</p>}
+              {Array.isArray(komen) && komen.length === 0 && (
+                <p className="sh-catatan">Belum ada komentar. Jadilah yang pertama.</p>
+              )}
+              {Array.isArray(komen) && komen.map((c, i) => (
+                <div key={i} className="k-item">
+                  <b>{c.guest_name}</b>
+                  <small>{tanggalIndo(c.created_at)}</small>
+                  <p>{c.body}</p>
+                </div>
+              ))}
             </div>
-          </form>
-        )}
-      </section>
+
+            {artikel.allow_comment === false ? (
+              <p className="sh-catatan">Komentar ditutup untuk berita ini.</p>
+            ) : (
+              <form className="sh-form" onSubmit={kirimKomentar} noValidate>
+                <label className="sh-label">Nama
+                  <input type="text" autoComplete="name" placeholder="Nama kamu (minimal 3 huruf)"
+                    value={fk.nama}
+                    onChange={(e) => { const v = e.target.value; setFk((f) => ({ ...f, nama: v })); }} />
+                </label>
+                <label className="sh-label">Email
+                  <input type="email" autoComplete="email" placeholder="nama@email.com"
+                    value={fk.email}
+                    onChange={(e) => { const v = e.target.value; setFk((f) => ({ ...f, email: v })); }} />
+                </label>
+                <label className="sh-label">Komentar
+                  <textarea rows={3} maxLength={500} placeholder="Tulis komentar (3–500 karakter)"
+                    value={fk.isi}
+                    onChange={(e) => { const v = e.target.value; setFk((f) => ({ ...f, isi: v })); }} />
+                </label>
+                <p className="sh-catatan">Email tidak ditampilkan ke publik. Komentar tampil setelah disetujui redaksi.</p>
+                <p className="sh-err">{fk.err}</p>
+                <div className="sh-tombol">
+                  <button type="submit" className="btn btn-utama" disabled={fk.busy}>Kirim komentar</button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {panel === 'bagi' && (
+        <div className="bi-latar" role="dialog" aria-modal="true" aria-label="Bagikan"
+          onClick={(e) => { if (e.target === e.currentTarget) setPanel(null); }}>
+          <div className="bi-kaca bi-kecil">
+            <div className="bi-atas">
+              <h2>Bagikan berita</h2>
+              <button type="button" className="bi-tutup" onClick={() => setPanel(null)} aria-label="Tutup">✕</button>
+            </div>
+            <div className="bi-bagi">
+              <button type="button" onClick={() => bagiKe('salin')}>Salin tautan</button>
+              <button type="button" onClick={() => bagiKe('wa')}>WhatsApp</button>
+              <button type="button" onClick={() => bagiKe('fb')}>Facebook</button>
+              <button type="button" onClick={() => bagiKe('x')}>X</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className={'lk-toast' + (toast ? ' on' : '')} role="status">{toast}</div>
     </>

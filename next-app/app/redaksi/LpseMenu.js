@@ -59,6 +59,7 @@ function bentukKartu(j) {
     tahap: ambil('Tahap Paket Saat Ini'),
     satuan: ambil('Satuan Kerja'),
     kartu: bersih({
+      status_lelang: (d['Alasan Pembatalan'] || /Tender Gagal/i.test(d['Nama Tender'] || '')) ? 'gagal' : '',
       judul: ambil('Nama Paket', 'Nama Tender'),
       metode: ambil('Metode Pengadaan', 'Metode'),
       sumber_dana: cari('Sumber Dana') || ambil('Sumber Dana'),

@@ -79,6 +79,12 @@ export default function LpseKartu({ jenis }) {
               <span className={'lk-status ' + (selesai ? 'selesai' : 'proses')}>
                 {selesai ? 'Pemenang ditetapkan' : 'Sedang berjalan'}
               </span>
+              {selesai && (
+                <span className="lk-kartu-pemenang">
+                  <b>{k.pemenang}</b>
+                  {k.alamat && <small>{k.alamat}</small>}
+                </span>
+              )}
             </button>
           );
         })}
@@ -118,6 +124,7 @@ function DetailPaket({ r, onTutup }) {
     ['Pagu', k.pagu],
     ['HPS', k.hps],
     ['Pemenang', k.pemenang || 'Belum ditetapkan'],
+    ['Alamat pemenang', k.alamat || '-'],
     ['Harga terkoreksi', k.harga || 'Belum ada'],
     ['Tahap', r.tahap],
   ];

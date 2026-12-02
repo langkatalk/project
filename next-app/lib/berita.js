@@ -71,11 +71,11 @@ export async function getSidebar(sb) {
       .not('breaking_urutan', 'is', null)
       .or('scheduled_at.is.null,scheduled_at.lte.' + iso)
       .order('breaking_urutan', { ascending: true }).limit(5),
-    sb.from('articles').select(kolom + ',like_count')
+    sb.from('articles').select(kolom + ',view_count')
       .eq('status', 'terbit').is('deleted_at', null)
       .gte('published_at', batas7)
       .or('scheduled_at.is.null,scheduled_at.lte.' + iso)
-      .order('like_count', { ascending: false })
+      .order('view_count', { ascending: false })
       .order('published_at', { ascending: false }).limit(10),
     sb.from('public_comments').select('article_id,guest_name,body,created_at')
       .order('created_at', { ascending: false }).limit(6),

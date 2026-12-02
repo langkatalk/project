@@ -6,6 +6,14 @@ import { getSupabase } from '../../lib/supabase';
 import '../styles/lpse-tabel.css';
 import '../styles/lpse-grid.css';
 
+const BARIS_PER_HALAMAN = 5;
+
+function kolomUntukLebar(w) {
+  if (w >= 1024) return 4;
+  if (w >= 640) return 3;
+  return 2;
+}
+
 function singkatRupiah(t) {
   if (!t) return '-';
   const angka = Number(String(t).replace(/[^0-9]/g, '').slice(0, -2));
@@ -16,20 +24,24 @@ function singkatRupiah(t) {
 }
 
 export default function LpseKartu({ jenis }) {
-  const [ukuran, setUkuran] = useState(80);
+  const [ukuran, setUkuran] = useState(BARIS_PER_HALAMAN * 4);
   const [hal, setHal] = useState(0);
   const [data, setData] = useState(null);
   const [total, setTotal] = useState(0);
   const [err, setErr] = useState('');
   const [terpilih, setTerpilih] = useState(null);
 
+  // Jumlah kartu per halaman = 5 baris x jumlah kolom sesuai lebar layar
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 640px)');
-    const atur = () => { setUkuran(mq.matches ? 40 : 80); setHal(0); };
+    const atur = () => {
+      setUkuran(BARIS_PER_HALAMAN * kolomUntukLebar(window.innerWidth));
+    };
     atur();
-    mq.addEventListener('change', atur);
-    return () => mq.removeEventListener('change', atur);
+    window.addEventListener('resize', atur);
+    return () => window.removeEventListener('resize', atur);
   }, []);
+
+  useEffect(() => { setHal(0); }, [ukuran]);
 
   const totalHal = Math.max(1, Math.ceil(total / ukuran));
 
@@ -90,15 +102,17 @@ export default function LpseKartu({ jenis }) {
         })}
       </div>
 
-      <nav className="lk-pagi" aria-label="Halaman paket">
-        <button type="button" className="lk-tombol" onClick={() => pindah(hal - 1)} disabled={hal === 0}>
-          ‹ Sebelumnya
-        </button>
-        <span className="lk-info">Halaman {hal + 1} dari {totalHal}</span>
-        <button type="button" className="lk-tombol" onClick={() => pindah(hal + 1)} disabled={hal >= totalHal - 1}>
-          Next ›
-        </button>
-      </nav>
+      {totalHal > 1 && (
+        <nav className="lk-pagi" aria-label="Halaman paket">
+          <button type="button" className="lk-tombol" onClick={() => pindah(hal - 1)} disabled={hal === 0}>
+            ‹ Sebelumnya
+          </button>
+          <span className="lk-info">Halaman {hal + 1} dari {totalHal}</span>
+          <button type="button" className="lk-tombol" onClick={() => pindah(hal + 1)} disabled={hal >= totalHal - 1}>
+            Next ›
+          </button>
+        </nav>
+      )}
 
       {terpilih && createPortal(<DetailPaket r={terpilih} onTutup={() => setTerpilih(null)} />, document.body)}
     </div>

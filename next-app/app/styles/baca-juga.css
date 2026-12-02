@@ -207,3 +207,29 @@
 @media (max-width: 600px) {
   .rd-stat-grid { grid-template-columns: 1fr; }
 }
+/* ===== Tombol halaman LPSE ===== */
+.lk-pagi {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.lk-pagi .lk-info {
+  font: 600 13px 'Plus Jakarta Sans', sans-serif;
+  color: #5b5478;
+  white-space: nowrap;
+}
+.lk-pagi .lk-tombol {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid #E4DEFF;
+  background: #fff;
+  color: #1d1640;
+  font: 700 13px 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+}
+.lk-pagi .lk-tombol:hover:not(:disabled) { background: #F3F0FF; }
+.lk-pagi .lk-tombol:disabled { opacity: .45; cursor: not-allowed; }

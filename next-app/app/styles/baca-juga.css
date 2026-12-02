@@ -307,3 +307,12 @@
   background: #fff; color: #1d1640; font: 700 14px 'Plus Jakarta Sans', sans-serif; cursor: pointer;
 }
 .bi-bagi button:hover { background: #F3F0FF; }
+/* ===== Kartu Overview yang bisa diklik ===== */
+.ov-kartu-klik {
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+}
+.ov-kartu-klik:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(95, 63, 200, 0.14); }

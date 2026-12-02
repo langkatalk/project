@@ -233,3 +233,18 @@
 }
 .lk-pagi .lk-tombol:hover:not(:disabled) { background: #F3F0FF; }
 .lk-pagi .lk-tombol:disabled { opacity: .45; cursor: not-allowed; }
+/* ===== Judul paket LPSE: lebih kecil, maksimal 5 baris ===== */
+.lk-grid .lk-kartu .lk-kartu-judul {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 17px;
+  line-height: 1.18;
+}
+@media (max-width: 640px) {
+  .lk-grid .lk-kartu .lk-kartu-judul {
+    font-size: 15px;
+    line-height: 1.2;
+  }
+}

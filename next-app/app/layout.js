@@ -6,6 +6,7 @@ import './styles/menu-hp.css';
 import './styles/baca.css';
 import './styles/baca-tata.css';
 import './styles/beranda-inline.css';
+import './styles/baca-juga.css';
 
 export const metadata = {
   metadataBase: new URL('https://langkatalk.my.id'),

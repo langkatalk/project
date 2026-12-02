@@ -4,6 +4,7 @@ import '../styles/overview.css';
 import { useEffect, useMemo, useState } from 'react';
 import { getSupabase } from '../../lib/supabase';
 import PanelInteraksi from './PanelInteraksi';
+import DetailKartu from './DetailKartu';
 
 const MODE = [
   { id: 'harian', nama: 'Harian', n: 30 },
@@ -23,10 +24,10 @@ const METRIK = [
 ];
 
 const NAMA_BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-const JEDA_LIVE_MS = 3000; // cek data baru setiap 3 detik
+const JEDA_LIVE_MS = 3000;
 
 function tanggalJkt(d) {
-  return d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' }); // YYYY-MM-DD
+  return d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' });
 }
 function utcDari(ymd) {
   const [y, m, d] = ymd.split('-').map(Number);
@@ -38,7 +39,7 @@ function geserHari(ymd, n) {
   return d.toISOString().slice(0, 10);
 }
 function awalMinggu(ymd) {
-  const hari = (utcDari(ymd).getUTCDay() + 6) % 7; // Senin = 0
+  const hari = (utcDari(ymd).getUTCDay() + 6) % 7;
   return geserHari(ymd, -hari);
 }
 function kunciBucket(ymd, mode) {
@@ -71,8 +72,6 @@ function labelBucket(b, mode) {
   if (mode === 'bulanan') { const [y, m] = b.split('-'); return NAMA_BULAN[Number(m) - 1] + ' ' + y.slice(2); }
   return b;
 }
-
-// Tanda ringkas untuk mengecek apakah data benar-benar berubah
 function tandaData(arr) {
   if (!arr) return '';
   return arr.length + '|' + (arr[0] ? arr[0].waktu : '') + '|' + (arr[arr.length - 1] ? arr[arr.length - 1].waktu : '');
@@ -83,6 +82,7 @@ export default function StatistikOverview() {
   const [metrik, setMetrik] = useState('kunjungan');
   const [ev, setEv] = useState(null);
   const [err, setErr] = useState('');
+  const [detail, setDetail] = useState(null);
 
   useEffect(() => {
     const sb = getSupabase();
@@ -106,7 +106,6 @@ export default function StatistikOverview() {
         ...(l.data || []).map((x) => ({ waktu: x.created_at, jenis: 'suka', perangkat: null })),
         ...(c.data || []).map((x) => ({ waktu: x.created_at, jenis: 'komentar', perangkat: null })),
       ];
-      // Hanya perbarui tampilan kalau ada data yang benar-benar berubah
       setEv((lama) => (lama && tandaData(lama) === tandaData(baru) ? lama : baru));
     }
 
@@ -160,23 +159,23 @@ export default function StatistikOverview() {
   const langkah = mode === 'harian' ? 5 : mode === 'mingguan' ? 2 : 1;
 
   const kartu = [
-    { nama: 'Kunjungan', nilai: total.kunjungan },
-    { nama: 'Pengunjung unik', nilai: total.unik.size },
-    { nama: 'Baca artikel', nilai: total.baca },
-    { nama: 'Suka', nilai: total.suka },
-    { nama: 'Komentar', nilai: total.komentar },
-    { nama: 'Bagikan', nilai: total.bagi },
-    { nama: 'Klik breaking', nilai: total.breaking },
-    { nama: 'Klik iklan', nilai: total.iklan },
-    { nama: 'Klik kartu feed', nilai: total.feed },
-    { nama: 'Klik kartu PIN', nilai: total.pin },
+    { kind: 'kunjungan', nama: 'Kunjungan', nilai: total.kunjungan },
+    { kind: 'unik', nama: 'Pengunjung unik', nilai: total.unik.size },
+    { kind: 'baca_artikel', nama: 'Baca artikel', nilai: total.baca },
+    { kind: 'suka', nama: 'Suka', nilai: total.suka },
+    { kind: 'komentar', nama: 'Komentar', nilai: total.komentar },
+    { kind: 'bagi', nama: 'Bagikan', nilai: total.bagi },
+    { kind: 'klik_breaking', nama: 'Klik breaking', nilai: total.breaking },
+    { kind: 'klik_iklan', nama: 'Klik iklan', nilai: total.iklan },
+    { kind: 'klik_kartu_feed', nama: 'Klik kartu feed', nilai: total.feed },
+    { kind: 'klik_pin', nama: 'Klik kartu PIN', nilai: total.pin },
   ];
 
   return (
     <section className="ov">
       <header className="ov-head">
         <h2>Overview <span style={{ fontSize: 12, fontWeight: 700, color: '#16a34a', marginLeft: 8 }}>● Live</span></h2>
-        <p>Statistik situs dan kebiasaan pembaca. Pengguna yang sedang login tidak dihitung.</p>
+        <p>Statistik situs dan kebiasaan pembaca. Pengguna yang sedang login tidak dihitung. Klik kartu untuk melihat rinciannya.</p>
       </header>
 
       <div className="ov-pills" role="tablist">
@@ -189,10 +188,10 @@ export default function StatistikOverview() {
 
       <div className="ov-kartu-grid">
         {kartu.map((k) => (
-          <div key={k.nama} className="ov-kartu">
+          <button key={k.kind} type="button" className="ov-kartu ov-kartu-klik" onClick={() => setDetail(k.kind)}>
             <span className="ov-label">{k.nama}</span>
             <span className="ov-angka">{k.nilai.toLocaleString('id-ID')}</span>
-          </div>
+          </button>
         ))}
       </div>
 
@@ -236,7 +235,10 @@ export default function StatistikOverview() {
           </svg>
         )}
       </div>
-              <PanelInteraksi mode={mode} />
+
+      <PanelInteraksi mode={mode} />
+
+      {detail && <DetailKartu kind={detail} mode={mode} onTutup={() => setDetail(null)} />}
     </section>
   );
 }

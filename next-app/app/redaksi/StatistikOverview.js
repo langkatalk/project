@@ -15,6 +15,9 @@ const METRIK = [
   { id: 'kunjungan', nama: 'Kunjungan' },
   { id: 'unik', nama: 'Pengunjung unik' },
   { id: 'baca_artikel', nama: 'Baca artikel' },
+  { id: 'suka', nama: 'Suka' },
+  { id: 'komentar', nama: 'Komentar' },
+  { id: 'bagi', nama: 'Bagikan' },
   { id: 'klik', nama: 'Semua klik' },
 ];
 
@@ -62,8 +65,7 @@ function awalRentang(mode, hariIni) {
   return b + '-01-01T00:00:00+07:00';
 }
 function labelBucket(b, mode) {
-  if (mode === 'harian') { const [, m, d] = b.split('-'); return d + ' ' + NAMA_BULAN[Number(m) - 1]; }
-  if (mode === 'mingguan') { const [, m, d] = b.split('-'); return d + ' ' + NAMA_BULAN[Number(m) - 1]; }
+  if (mode === 'harian' || mode === 'mingguan') { const [, m, d] = b.split('-'); return d + ' ' + NAMA_BULAN[Number(m) - 1]; }
   if (mode === 'bulanan') { const [y, m] = b.split('-'); return NAMA_BULAN[Number(m) - 1] + ' ' + y.slice(2); }
   return b;
 }
@@ -71,27 +73,42 @@ function labelBucket(b, mode) {
 export default function StatistikOverview() {
   const [mode, setMode] = useState('harian');
   const [metrik, setMetrik] = useState('kunjungan');
-  const [data, setData] = useState(null);
+  const [ev, setEv] = useState(null);
   const [err, setErr] = useState('');
 
+  // Data dimuat ulang saat mode berubah, dan setiap kali ada perubahan baru (live)
   useEffect(() => {
+    const sb = getSupabase();
+    if (!sb) { setErr('Koneksi belum siap.'); return; }
     let batal = false;
-    (async () => {
-      setData(null);
-      const sb = getSupabase();
-      if (!sb) { setErr('Koneksi belum siap.'); return; }
-      const hariIni = tanggalJkt(new Date());
-      const r = await sb.from('kejadian')
-        .select('waktu,jenis,perangkat')
-        .gte('waktu', awalRentang(mode, hariIni))
-        .order('waktu', { ascending: false })
-        .limit(50000);
+    const dari = awalRentang(mode, tanggalJkt(new Date()));
+    setEv(null);
+
+    async function muat() {
+      const [k, l, c] = await Promise.all([
+        sb.from('kejadian').select('waktu,jenis,perangkat').gte('waktu', dari).order('waktu', { ascending: false }).limit(50000),
+        sb.from('likes').select('created_at').gte('created_at', dari).limit(50000),
+        sb.from('comments').select('created_at').gte('created_at', dari).limit(50000),
+      ]);
       if (batal) return;
-      if (r.error) { setErr('Statistik belum bisa dimuat: ' + r.error.message); return; }
+      const gagal = k.error || l.error || c.error;
+      if (gagal) { setErr('Statistik belum bisa dimuat: ' + gagal.message); return; }
       setErr('');
-      setData(r.data || []);
-    })();
-    return () => { batal = true; };
+      setEv([
+        ...(k.data || []),
+        ...(l.data || []).map((x) => ({ waktu: x.created_at, jenis: 'suka', perangkat: null })),
+        ...(c.data || []).map((x) => ({ waktu: x.created_at, jenis: 'komentar', perangkat: null })),
+      ]);
+    }
+
+    muat();
+    const kanal = sb.channel('overview-' + mode)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'kejadian' }, muat)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'likes' }, muat)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'comments' }, muat)
+      .subscribe();
+
+    return () => { batal = true; sb.removeChannel(kanal); };
   }, [mode]);
 
   const hariIni = tanggalJkt(new Date());
@@ -99,10 +116,15 @@ export default function StatistikOverview() {
 
   const { per, total } = useMemo(() => {
     const per = {};
-    buckets.forEach((b) => { per[b] = { kunjungan: 0, unik: new Set(), baca_artikel: 0, klik: 0 }; });
-    const total = { kunjungan: 0, unik: new Set(), baca: 0, breaking: 0, iklan: 0, feed: 0, pin: 0 };
+    buckets.forEach((b) => {
+      per[b] = { kunjungan: 0, unik: new Set(), baca_artikel: 0, suka: 0, komentar: 0, bagi: 0, klik: 0 };
+    });
+    const total = {
+      kunjungan: 0, unik: new Set(), baca: 0, suka: 0, komentar: 0, bagi: 0,
+      breaking: 0, iklan: 0, feed: 0, pin: 0,
+    };
 
-    (data || []).forEach((e) => {
+    (ev || []).forEach((e) => {
       const b = kunciBucket(tanggalJkt(new Date(e.waktu)), mode);
       if (!per[b]) return;
       if (e.jenis === 'kunjungan') {
@@ -110,6 +132,12 @@ export default function StatistikOverview() {
         if (e.perangkat) { per[b].unik.add(e.perangkat); total.unik.add(e.perangkat); }
       } else if (e.jenis === 'baca_artikel') {
         per[b].baca_artikel++; total.baca++;
+      } else if (e.jenis === 'suka') {
+        per[b].suka++; total.suka++;
+      } else if (e.jenis === 'komentar') {
+        per[b].komentar++; total.komentar++;
+      } else if (e.jenis === 'bagi') {
+        per[b].bagi++; total.bagi++;
       } else {
         per[b].klik++;
         if (e.jenis === 'klik_breaking') total.breaking++;
@@ -119,7 +147,7 @@ export default function StatistikOverview() {
       }
     });
     return { per, total };
-  }, [data, mode, buckets]);
+  }, [ev, mode, buckets]);
 
   const nilai = (b) => (metrik === 'unik' ? per[b].unik.size : per[b][metrik]);
   const maks = Math.max(1, ...buckets.map((b) => nilai(b)));
@@ -131,6 +159,9 @@ export default function StatistikOverview() {
     { nama: 'Kunjungan', nilai: total.kunjungan },
     { nama: 'Pengunjung unik', nilai: total.unik.size },
     { nama: 'Baca artikel', nilai: total.baca },
+    { nama: 'Suka', nilai: total.suka },
+    { nama: 'Komentar', nilai: total.komentar },
+    { nama: 'Bagikan', nilai: total.bagi },
     { nama: 'Klik breaking', nilai: total.breaking },
     { nama: 'Klik iklan', nilai: total.iklan },
     { nama: 'Klik kartu feed', nilai: total.feed },
@@ -140,7 +171,7 @@ export default function StatistikOverview() {
   return (
     <section className="ov">
       <header className="ov-head">
-        <h2>Overview</h2>
+        <h2>Overview <span style={{ fontSize: 12, fontWeight: 700, color: '#16a34a', marginLeft: 8 }}>● Live</span></h2>
         <p>Statistik situs dan kebiasaan pembaca. Pengguna yang sedang login tidak dihitung.</p>
       </header>
 
@@ -170,9 +201,9 @@ export default function StatistikOverview() {
         </div>
 
         {err && <p className="ov-err">{err}</p>}
-        {!data && !err && <p className="ov-muat">Memuat grafik…</p>}
+        {!ev && !err && <p className="ov-muat">Memuat grafik…</p>}
 
-        {data && (
+        {ev && (
           <svg viewBox={`0 0 ${W} ${H}`} className="ov-svg" role="img" aria-label="Grafik statistik">
             <defs>
               <linearGradient id="ovGrad" x1="0" y1="0" x2="0" y2="1">

@@ -40,19 +40,6 @@ const KODE_CONSOLE = `(() => {
     () => console.log('Gagal menyalin otomatis. Salin teks JSON di atas secara manual.'),
   );
 })();`;
-  const hasil = {
-    tab: t(document.querySelector('.nav-tabs .nav-link.active')),
-    url: location.href,
-    data,
-    daftar,
-  };
-  const teks = JSON.stringify(hasil);
-  console.log(teks);
-  navigator.clipboard.writeText(teks).then(
-    () => console.log('TERSALIN - tempel di menu LPSE'),
-    () => console.log('Gagal menyalin otomatis. Salin teks JSON di atas secara manual.'),
-  );
-})();`;
 
 function bentukKartu(j) {
   const d = j.data || {};
@@ -73,16 +60,16 @@ function bentukKartu(j) {
     satuan: ambil('Satuan Kerja'),
     kartu: bersih({
       judul: ambil('Nama Paket', 'Nama Tender'),
-      metode: ambil('Metode Pengadaan'),
+      metode: ambil('Metode Pengadaan', 'Metode'),
       sumber_dana: cari('Sumber Dana') || ambil('Sumber Dana'),
       satuan_kerja: ambil('Satuan Kerja'),
       tanggal: ambil('Tanggal Pembuatan'),
-      lokasi: ambil('Lokasi Pekerjaan'),
+      lokasi: ambil('Lokasi Pekerjaan', 'Lokasi'),
       tahun_anggaran: ambil('Tahun Anggaran'),
       pagu: ambil('Nilai Pagu Paket', 'Pagu'),
       hps: ambil('Nilai HPS Paket', 'HPS'),
       pemenang: cari('Nama Pemenang'),
-      harga: cari('Harga Kontrak'),
+      harga: cari('Harga Terkoreksi') || cari('Harga Kontrak'),
       alamat: cari('Alamat'),
     }),
   };
@@ -157,7 +144,6 @@ export default function LpseMenu() {
           nama_tampil: s.nama || lama.nama_tampil || s.kode,
           tahap: s.tahap || lama.tahap || null,
           satuan_kerja: s.satuan || lama.satuan_kerja || null,
-          tanggal_paket: tanggalIso(s.kartu.tanggal) || lama.tanggal_paket || null,
           kartu: { ...(lama.kartu || {}), ...s.kartu },
           tanggal_paket: tanggalIso(s.kartu.tanggal) || lama.tanggal_paket || null,
           diambil_pada: new Date().toISOString(),
@@ -199,7 +185,7 @@ export default function LpseMenu() {
           </ul>
         </li>
         <li>Klik <b>satu</b> paket dari daftar. Jangan mengetik alamat sendiri.</li>
-        <li>Di halaman paket, pastikan tab <b>Pengumuman</b> aktif. Tekan <b>F12</b>, lalu pilih tab <b>Console</b>.</li>
+        <li>Di halaman paket, pilih tab <b>Pengumuman</b> atau <b>Pemenang</b>. Tekan <b>F12</b>, lalu pilih tab <b>Console</b>.</li>
         <li>Pertama kali saja: ketik <b>allow pasting</b> lalu Enter.</li>
         <li>Tempel kode (Ctrl+V) di Console, lalu Enter. Akan muncul tulisan <b>TERSALIN</b>.</li>
         <li>
@@ -207,8 +193,8 @@ export default function LpseMenu() {
           lalu klik <b>Tambahkan</b>. Sama untuk tender dan non tender. Jenisnya dicatat otomatis dari alamat halaman.
         </li>
         <li>
-          Untuk pemenang: di paket yang sama, klik tab <b>Pemenang Berkontrak</b>, lalu ulangi langkah 4 sampai 7.
-          Datanya digabung ke paket yang sama.
+          Untuk pemenang: di paket yang sama, buka tab <b>Pemenang</b>, lalu ulangi langkah 4 sampai 7.
+          Datanya digabung ke paket yang sama, data lama tidak hilang.
         </li>
         <li>Ulangi untuk paket lain. Setelah selesai, klik <b>Simpan semua ke database</b>.</li>
       </ol>

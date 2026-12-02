@@ -39,7 +39,7 @@ function kelompokPerangkat(rows) {
     .sort((a, b) => b.jumlah - a.jumlah);
 }
 
-export default function PanelInteraksi({ mode = 'harian' }) {
+export default function PanelInteraksi({ mode = 'harian', dari: dariProp }) {
   const [suka, setSuka] = useState(null);
   const [komen, setKomen] = useState(null);
   const [perangkat, setPerangkat] = useState(null);
@@ -51,7 +51,7 @@ export default function PanelInteraksi({ mode = 'harian' }) {
     const sb = getSupabase();
     if (!sb) return;
     let batal = false;
-    const dari = new Date(Date.now() - (HARI[mode] || 1) * 86400000).toISOString();
+    const dari = dariProp || new Date(Date.now() - (HARI[mode] || 1) * 86400000).toISOString();
 
     async function muat() {
       const [l, c, k] = await Promise.all([
@@ -92,7 +92,7 @@ export default function PanelInteraksi({ mode = 'harian' }) {
     muat();
     const timer = setInterval(muat, JEDA_MS);
     return () => { batal = true; clearInterval(timer); };
-  }, [mode]);
+  }, [mode, dariProp]);
 
   useEffect(() => {
     if (!lihatPerangkat) return;

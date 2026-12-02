@@ -45,7 +45,7 @@ function catatAktif() {
 
 async function ambilProfil(sb, userId) {
   const r = await sb.from('profiles')
-    .select('id,username,full_name,role,is_active,avatar_url')
+    .select('id,username,full_name,role,is_active,avatar_url,created_at')
     .eq('id', userId)
     .maybeSingle();
   return r.data || null;

@@ -55,3 +55,28 @@
   text-align: justify;
   hyphens: auto;
 }
+/* ===== Berita terpopuler: peringkat 1-10, tanpa scroll ===== */
+.bt-samping {
+  max-height: none;
+  overflow: visible;
+}
+.bt-populer {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: populer;
+}
+.bt-populer li {
+  counter-increment: populer;
+  position: relative;
+  padding-left: 34px;
+}
+.bt-populer li::before {
+  content: counter(populer);
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 800 18px 'Sora', sans-serif;
+  color: #7c3aed;
+}

@@ -3,6 +3,7 @@
 import '../styles/overview.css';
 import { useEffect, useMemo, useState } from 'react';
 import { getSupabase } from '../../lib/supabase';
+import PanelInteraksi from './PanelInteraksi';
 
 const MODE = [
   { id: 'harian', nama: 'Harian', n: 30 },
@@ -235,6 +236,7 @@ export default function StatistikOverview() {
           </svg>
         )}
       </div>
+              <PanelInteraksi mode={mode} />
     </section>
   );
 }

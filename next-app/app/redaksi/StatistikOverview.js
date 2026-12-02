@@ -236,9 +236,9 @@ export default function StatistikOverview() {
         )}
       </div>
 
-      <PanelInteraksi mode={mode} />
+<PanelInteraksi mode={mode} dari={awalRentang(mode, hariIni)} />
 
-      {detail && <DetailKartu kind={detail} mode={mode} onTutup={() => setDetail(null)} />}
+{detail && <DetailKartu kind={detail} mode={mode} dari={awalRentang(mode, hariIni)} onTutup={() => setDetail(null)} />}
     </section>
   );
 }

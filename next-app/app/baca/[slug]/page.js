@@ -161,7 +161,15 @@ export default async function Halaman({ params, searchParams }) {
           <section className="bt-blok">
             <h2>Berita terpopuler</h2>
             {sidebar.populer.length
-              ? sidebar.populer.map((x) => <ItemBerita key={x.id} x={x} />)
+              ? (
+                <ol className="bt-populer">
+                  {sidebar.populer.slice(0, 10).map((x) => (
+                    <li key={x.id}>
+                      <ItemBerita x={x} />
+                    </li>
+                  ))}
+                </ol>
+              )
               : <p className="bt-kosong">Belum ada data.</p>}
           </section>
           <section className="bt-blok">

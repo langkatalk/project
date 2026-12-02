@@ -145,7 +145,8 @@ export default function LpseMenu() {
           tahap: s.tahap || lama.tahap || null,
           satuan_kerja: s.satuan || lama.satuan_kerja || null,
           tanggal_paket: tanggalIso(s.kartu.tanggal) || lama.tanggal_paket || null,
-          kartu: s.kartu,
+          kartu: { ...(lama.kartu || {}), ...s.kartu },
+          tanggal_paket: tanggalIso(s.kartu.tanggal) || lama.tanggal_paket || null,
           diambil_pada: new Date().toISOString(),
         };
       });

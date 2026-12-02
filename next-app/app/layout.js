@@ -7,6 +7,7 @@ import './styles/baca.css';
 import './styles/baca-tata.css';
 import './styles/beranda-inline.css';
 import './styles/baca-juga.css';
+import Pelacak from './components/Pelacak';
 
 export const metadata = {
   metadataBase: new URL('https://langkatalk.my.id'),
@@ -27,6 +28,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         {children}
+        <Pelacak />
         <div
           className="lk-watermark"
           style={{

@@ -182,3 +182,28 @@
   flex-shrink: 0;
 }
 .cari-tutup:hover { background: #ECE8FF; }
+/* ===== Statistik profil redaksi ===== */
+.rd-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+.rd-stat-kotak {
+  background: #F3F0FF;
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+}
+.rd-stat-kotak b {
+  display: block;
+  font: 800 22px/1 'Sora', sans-serif;
+  color: #1d1640;
+}
+.rd-stat-kotak span {
+  font-size: 12.5px;
+  color: #6b7280;
+}
+@media (max-width: 600px) {
+  .rd-stat-grid { grid-template-columns: 1fr; }
+}

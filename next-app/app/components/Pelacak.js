@@ -27,13 +27,50 @@ function bolehCatat(kunci) {
     const sekarang = Date.now();
     if (sekarang - (cache[kunci] || 0) < JEDA_MS) return false;
     cache[kunci] = sekarang;
-    // Buang catatan yang sudah lebih dari satu jam supaya penyimpanan tidak membengkak
     Object.keys(cache).forEach((k) => { if (sekarang - cache[k] >= JEDA_MS) delete cache[k]; });
     localStorage.setItem('lk_track', JSON.stringify(cache));
     return true;
   } catch {
     return true;
   }
+}
+
+function jenisPerangkat() {
+  const ua = navigator.userAgent || '';
+  if (/iPad|Tablet/i.test(ua)) return 'tablet';
+  if (/Mobi|Android|iPhone/i.test(ua)) return 'hp';
+  return 'desktop';
+}
+
+function kategoriHost(host) {
+  if (/google\./.test(host)) return 'google';
+  if (/facebook\.com|fb\.com|fb\.me/.test(host)) return 'facebook';
+  if (/instagram\.com/.test(host)) return 'instagram';
+  if (/threads\.net/.test(host)) return 'threads';
+  if (/whatsapp\.com|wa\.me/.test(host)) return 'whatsapp';
+  if (/twitter\.com|x\.com|t\.co/.test(host)) return 'x';
+  if (/tiktok\.com/.test(host)) return 'tiktok';
+  if (/youtube\.com|youtu\.be/.test(host)) return 'youtube';
+  if (/bing\.com|yahoo\.com|duckduckgo\.com/.test(host)) return 'pencarian-lain';
+  return host.slice(0, 60);
+}
+
+// Sumber kunjungan: dari tautan utm, lalu dari halaman asal (referrer).
+// Perpindahan halaman di dalam situs memakai sumber yang sama dengan awal kunjungan.
+function sumberKunjungan() {
+  const simpan = (s) => { try { sessionStorage.setItem('lk_sumber', s); } catch {} return s; };
+  const ambil = () => { try { return sessionStorage.getItem('lk_sumber') || 'langsung'; } catch { return 'langsung'; } };
+  try {
+    const utm = new URL(window.location.href).searchParams.get('utm_source');
+    if (utm) return simpan(utm.toLowerCase().slice(0, 40));
+  } catch {}
+  const ref = document.referrer;
+  if (!ref) return ambil();
+  let host = '';
+  try { host = new URL(ref).hostname.replace(/^www\./, ''); } catch { return simpan('lainnya'); }
+  const sendiri = window.location.hostname.replace(/^www\./, '');
+  if (host === sendiri) return ambil();
+  return simpan(kategoriHost(host));
 }
 
 export default function Pelacak() {
@@ -49,12 +86,14 @@ export default function Pelacak() {
       const { data } = await sb.auth.getSession();
       if (batal || data?.session) return; // pengguna yang login tidak dihitung
       const perangkat = idPerangkat();
+      const sumber = sumberKunjungan();
+      const jenis_perangkat = jenisPerangkat();
 
       if (bolehCatat('kunjungan:' + path)) {
-        await sb.from('kejadian').insert({ jenis: 'kunjungan', target: path, perangkat });
+        await sb.from('kejadian').insert({ jenis: 'kunjungan', target: path, perangkat, sumber, jenis_perangkat });
       }
       if (path.startsWith('/baca/') && bolehCatat('baca:' + path)) {
-        await sb.from('kejadian').insert({ jenis: 'baca_artikel', target: path, perangkat });
+        await sb.from('kejadian').insert({ jenis: 'baca_artikel', target: path, perangkat, sumber, jenis_perangkat });
       }
     })();
     return () => { batal = true; };

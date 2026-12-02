@@ -32,3 +32,14 @@
   font: 700 15px/1.4 'Plus Jakarta Sans', sans-serif;
   color: #1d1640;
 }
+/* ===== Logo di bawah panel header ===== */
+.bt-logo {
+  display: block;
+  text-align: center;
+  padding: 14px 16px 6px;
+}
+.bt-logo img {
+  display: inline-block;
+  height: 64px;
+  width: auto;
+}

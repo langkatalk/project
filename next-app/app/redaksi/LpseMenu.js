@@ -74,12 +74,14 @@ function bentukKartu(j) {
     }),
   };
 }
+
 function tanggalIso(teks) {
   const bulan = { januari: '01', februari: '02', maret: '03', april: '04', mei: '05', juni: '06', juli: '07', agustus: '08', september: '09', oktober: '10', november: '11', desember: '12' };
   const m = /^(\d{1,2}) ([A-Za-zÀ-ÿ]+) (\d{4})$/.exec((teks || '').trim());
   if (!m || !bulan[m[2].toLowerCase()]) return null;
   return m[3] + '-' + bulan[m[2].toLowerCase()] + '-' + m[1].padStart(2, '0');
 }
+
 export default function LpseMenu() {
   const [teks, setTeks] = useState('');
   const [staged, setStaged] = useState({});
@@ -162,20 +164,38 @@ export default function LpseMenu() {
 
   return (
     <section className="rd-kotak">
-      <h2>LPSE</h2>
-      <p className="rd-catatan">
-        Cara pakai, satu paket satu kali, dengan kecepatan manusia. Kalau muncul <b>Akses Ditolak</b>, berhenti dan tunggu beberapa jam.
+      <h2>LPSE Kabupaten Langkat</h2>
+      <p style={{ fontSize: 12, fontStyle: 'italic', color: '#6b7280', margin: '2px 0 14px' }}>
+        Sumber: spse.inaproc.id/langkatkab. Diperbarui manual secara berkala.
+      </p>
+
+      <p className="rd-catatan" style={{ marginBottom: 10 }}>
+        Caranya sama untuk tender dan non tender. Bedanya hanya di daftar paket yang dibuka.
+        Satu paket cukup dibuka satu kali. Kalau muncul <b>Akses Ditolak</b>, berhenti dan tunggu beberapa jam.
       </p>
 
       <ol style={{ paddingLeft: 18, fontSize: 14, lineHeight: 1.7 }}>
-        <li>Salin kode di kotak bawah (tombol <b>Salin kode</b>).</li>
-        <li>Di Chrome, buka <b>spse.inaproc.id/langkatkab/lelang</b> (atau <b>nontender</b>), lalu klik <b>satu</b> paket dari daftar. Jangan mengetik alamat sendiri.</li>
-        <li>Di halaman paket, pastikan tab <b>Pengumuman</b> yang aktif. Tekan <b>F12</b>, lalu pilih tab <b>Console</b>.</li>
-        <li>Pertama kali saja: ketik <b>allow pasting</b> lalu Enter. Chrome memblokir tempel sebelum diizinkan.</li>
-        <li>Tempel kode (Ctrl+V), lalu Enter. Akan muncul tulisan <b>TERSALIN</b>.</li>
-        <li>Kembali ke menu ini, tempel di kotak (Ctrl+V), lalu klik <b>Tambahkan</b>.</li>
-        <li>Untuk pemenang: di paket yang sama, klik tab <b>Pemenang Berkontrak</b>. Ulangi langkah 3 sampai 6. Data akan digabung ke paket yang sama.</li>
-        <li>Ulangi untuk paket lain, satu per satu. Setelah beberapa paket, klik <b>Simpan semua ke database</b>.</li>
+        <li>Klik tombol <b>Salin kode</b> di bawah.</li>
+        <li>
+          Buka Chrome, lalu pilih daftar sesuai jenis paketnya:
+          <ul style={{ margin: '4px 0 4px 16px' }}>
+            <li><b>Tender:</b> spse.inaproc.id/langkatkab/lelang</li>
+            <li><b>Non Tender:</b> spse.inaproc.id/langkatkab/nontender</li>
+          </ul>
+        </li>
+        <li>Klik <b>satu</b> paket dari daftar. Jangan mengetik alamat sendiri.</li>
+        <li>Di halaman paket, pastikan tab <b>Pengumuman</b> aktif. Tekan <b>F12</b>, lalu pilih tab <b>Console</b>.</li>
+        <li>Pertama kali saja: ketik <b>allow pasting</b> lalu Enter.</li>
+        <li>Tempel kode (Ctrl+V) di Console, lalu Enter. Akan muncul tulisan <b>TERSALIN</b>.</li>
+        <li>
+          Kembali ke halaman ini. Tempel (Ctrl+V) di kotak <b>Tempel hasil dari Console di sini</b>,
+          lalu klik <b>Tambahkan</b>. Sama untuk tender dan non tender. Jenisnya dicatat otomatis dari alamat halaman.
+        </li>
+        <li>
+          Untuk pemenang: di paket yang sama, klik tab <b>Pemenang Berkontrak</b>, lalu ulangi langkah 4 sampai 7.
+          Datanya digabung ke paket yang sama.
+        </li>
+        <li>Ulangi untuk paket lain. Setelah selesai, klik <b>Simpan semua ke database</b>.</li>
       </ol>
 
       <div className="rd-baris-aksi" style={{ marginBottom: 8 }}>

@@ -3,7 +3,6 @@
 import { useRef, useState } from 'react';
 import Cari from './Cari';
 
-// Tombol pencarian melayang: bisa digeser bebas di layar. Ketuk = buka pencarian.
 export default function CariMelayang() {
   const [pos, setPos] = useState(null);
   const mulai = useRef(null);
@@ -12,17 +11,19 @@ export default function CariMelayang() {
   function turunkan(e) {
     if (!e.target.closest('.cari-btn')) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    mulai.current = { x: e.clientX, y: e.clientY, left: rect.left, top: rect.top };
+    mulai.current = { x: e.clientX, y: e.clientY, left: rect.left, top: rect.top, id: e.pointerId };
     sudahGeser.current = false;
-    e.currentTarget.setPointerCapture(e.pointerId);
   }
 
   function geser(e) {
     if (!mulai.current) return;
     const dx = e.clientX - mulai.current.x;
     const dy = e.clientY - mulai.current.y;
-    if (!sudahGeser.current && Math.hypot(dx, dy) < 6) return;
-    sudahGeser.current = true;
+    if (!sudahGeser.current) {
+      if (Math.hypot(dx, dy) < 8) return;
+      sudahGeser.current = true;
+      try { e.currentTarget.setPointerCapture(mulai.current.id); } catch (err) {}
+    }
     const lebar = e.currentTarget.offsetWidth;
     const tinggi = e.currentTarget.offsetHeight;
     const x = Math.min(Math.max(0, mulai.current.left + dx), window.innerWidth - lebar);

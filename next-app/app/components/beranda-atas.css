@@ -6,12 +6,34 @@ header.lk-header { position: sticky; top: 0; z-index: 60; justify-content: space
 @media (min-width: 861px) {
   .lk-logo-besar img { width: 374px; }
 }
-/* Sejajarkan harga sembako, kategori, iklan, dan feed di PC dengan breaking news (1216 px) */
+
+/* PC: harga sembako, iklan, dan feed sejajar dengan breaking news (1216 px) */
 @media (min-width: 1024px) {
   .hg-ticker.hg-ticker { width: min(1216px, calc(100% - 24px)); margin: 10px auto 6px; }
-  .lk-chips.lk-chips { width: min(1216px, calc(100% - 24px)); margin: 0 auto; padding-left: 0; padding-right: 0; }
   .ad-luar.ad-luar { width: min(1216px, calc(100% - 24px)); }
   .lk-feed.lk-feed { width: min(1216px, calc(100% - 24px)); max-width: none; margin: 14px auto 0; padding: 0; }
+
+  /* PC: kategori satu baris di samping pencarian, di dalam header */
+  header.lk-header > .lk-chips.lk-chips {
+    width: auto;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0 8px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    justify-content: flex-start;
+    scrollbar-width: none;
+  }
+  header.lk-header > .lk-chips .chip-kat {
+    width: auto;
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
 }
 
 /* HP dan tablet: harga sembako sejajar dengan tepi kolom berita (12 px dari tepi layar) */
@@ -41,52 +63,6 @@ header.lk-header { position: sticky; top: 0; z-index: 60; justify-content: space
   flex-shrink: 0;
 }
 .hdr-ikon.on { background: var(--lk-grad-tombol); color: #fff; border-color: transparent; }
-@media (min-width: 1024px) {
-  header.lk-header { flex-wrap: nowrap !important; display: flex !important; align-items: center !important; }
-  header.lk-header > .lk-kiri { flex: 0 0 auto !important; width: auto !important; }
-  header.lk-header > .lk-chips {
-    display: flex !important;
-    flex: 1 1 auto !important;
-    width: auto !important;
-    min-width: 0 !important;
-    position: static !important;
-    gap: 6px !important;
-    padding: 0 8px !important;
-    overflow-x: auto !important;
-    justify-content: flex-start !important;
-  }
-  header.lk-header .chip-kat {
-    width: auto !important;
-    flex: 0 0 auto !important;
-    min-height: 36px !important;
-    padding: 6px 12px !important;
-    font-size: 13px !important;
-    white-space: nowrap !important;
-  }
-}
-@media (min-width: 1024px) {
-  header.lk-header { flex-wrap: nowrap; }
-  header.lk-header .lk-kiri { flex: 0 0 auto; }
-  header.lk-header .lk-chips {
-    display: flex;
-    flex: 1 1 auto;
-    min-width: 0;
-    width: auto;
-    gap: 6px;
-    padding: 0 8px;
-    overflow-x: auto;
-    justify-content: flex-start;
-    scrollbar-width: none;
-  }
-  header.lk-header .chip-kat {
-    width: auto;
-    flex: 0 0 auto;
-    min-height: 36px;
-    padding: 6px 12px;
-    font-size: 13px;
-    white-space: nowrap;
-  }
-}
 @media (max-width: 700px) {
   .hdr-ikon { display: inline-flex; }
   .lk-kiri { gap: 6px; }

@@ -41,6 +41,29 @@ header.lk-header { position: sticky; top: 0; z-index: 60; justify-content: space
   flex-shrink: 0;
 }
 .hdr-ikon.on { background: var(--lk-grad-tombol); color: #fff; border-color: transparent; }
+@media (min-width: 1024px) {
+  header.lk-header { flex-wrap: nowrap; }
+  header.lk-header .lk-kiri { flex: 0 0 auto; }
+  header.lk-header .lk-chips {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    gap: 6px;
+    padding: 0 8px;
+    overflow-x: auto;
+    justify-content: flex-start;
+    scrollbar-width: none;
+  }
+  header.lk-header .chip-kat {
+    width: auto;
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
 @media (max-width: 700px) {
   .hdr-ikon { display: inline-flex; }
   .lk-kiri { gap: 6px; }

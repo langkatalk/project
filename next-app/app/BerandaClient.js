@@ -9,6 +9,7 @@ import { terbitQuery, ambilFotoPenulis, tanggalIndo, UKURAN } from '../lib/berit
 import BreakingSlider from './components/BreakingSlider';
 import AdSlot from './components/AdSlot';
 import CariMelayang from './components/CariMelayang';
+import Cari from './components/Cari';
 import Komentar from './components/Komentar';
 import MenuHp from './components/MenuHp';
 import './components/beranda-atas.css';
@@ -348,6 +349,7 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAw
                   <header className="lk-header">
         <span className="lk-kiri">
           <MenuHp bagian="beranda" onPilih={pilihKategori} />
+              <span className="cari-hp"><Cari /></span>
           <button type="button" className="kat-hp-btn" onClick={() => setMenuKat(true)}>Kategori</button>
         </span>
         <nav className="lk-chips" aria-label="Kategori berita">

@@ -345,35 +345,33 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAw
 
   return (
     <>
-            <header className="lk-header">
+                  <header className="lk-header">
         <span className="lk-kiri">
           <MenuHp bagian="beranda" onPilih={pilihKategori} />
           <Cari />
         </span>
-        <button type="button" className="kat-hp-btn" onClick={() => setMenuKat(true)}>
-          Kategori
-        </button>
+        <nav className="lk-chips" aria-label="Kategori berita">
+          {[{ nama: 'Semua', nilai: '' }]
+            .concat(kategori.map((n) => ({ nama: n, nilai: n })))
+            .concat([{ nama: 'Disimpan', nilai: '__simpan' }])
+            .map((p) => (
+              <button
+                key={p.nilai}
+                type="button"
+                className={'chip-kat' + (p.nilai === filter ? ' on' : '')}
+                onClick={() => pilihKategori(p.nilai)}
+              >
+                {p.nama}
+              </button>
+            ))}
+        </nav>
+        <button type="button" className="kat-hp-btn" onClick={() => setMenuKat(true)}>Kategori</button>
       </header>
       <div className="lk-logo-besar">
         <a href="/">
           <img src="/logo-landscape.png" alt="Langkatalk, Menghubungkan Cerita Langkat" width={1200} height={400} />
         </a>
       </div>
-      <nav className="lk-chips" aria-label="Kategori berita">
-        {[{ nama: 'Semua', nilai: '' }]
-          .concat(kategori.map((n) => ({ nama: n, nilai: n })))
-          .concat([{ nama: 'Disimpan', nilai: '__simpan' }])
-          .map((p) => (
-            <button
-              key={p.nilai}
-              type="button"
-              className={'chip-kat' + (p.nilai === filter ? ' on' : '')}
-              onClick={() => pilihKategori(p.nilai)}
-            >
-              {p.nama}
-            </button>
-          ))}
-      </nav>
       {ticker}
 
       {menuKat && (

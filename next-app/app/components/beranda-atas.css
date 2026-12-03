@@ -42,6 +42,29 @@ header.lk-header { position: sticky; top: 0; z-index: 60; justify-content: space
 }
 .hdr-ikon.on { background: var(--lk-grad-tombol); color: #fff; border-color: transparent; }
 @media (min-width: 1024px) {
+  header.lk-header { flex-wrap: nowrap !important; display: flex !important; align-items: center !important; }
+  header.lk-header > .lk-kiri { flex: 0 0 auto !important; width: auto !important; }
+  header.lk-header > .lk-chips {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    position: static !important;
+    gap: 6px !important;
+    padding: 0 8px !important;
+    overflow-x: auto !important;
+    justify-content: flex-start !important;
+  }
+  header.lk-header .chip-kat {
+    width: auto !important;
+    flex: 0 0 auto !important;
+    min-height: 36px !important;
+    padding: 6px 12px !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+  }
+}
+@media (min-width: 1024px) {
   header.lk-header { flex-wrap: nowrap; }
   header.lk-header .lk-kiri { flex: 0 0 auto; }
   header.lk-header .lk-chips {

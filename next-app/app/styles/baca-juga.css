@@ -517,3 +517,38 @@
     border-bottom: 2px solid #5A2FCF !important;
   }
 }
+/* ===== Header tetap saat digulir, tombol Kategori untuk HP ===== */
+.lk-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 60 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 10px 14px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.kat-hp-btn { display: none; }
+.kat-pop-isi {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+@media (max-width: 700px) {
+  .kat-hp-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 0;
+    background: linear-gradient(135deg, #5A2FCF, #2D5CF0);
+    color: #fff;
+    font: 700 14px 'Plus Jakarta Sans', sans-serif;
+    cursor: pointer;
+  }
+  .lk-chips { display: none !important; }
+}

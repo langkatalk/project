@@ -13,26 +13,37 @@ header.lk-header { position: sticky; top: 0; z-index: 60; justify-content: space
   .ad-luar.ad-luar { width: min(1216px, calc(100% - 24px)); }
   .lk-feed.lk-feed { width: min(1216px, calc(100% - 24px)); max-width: none; margin: 14px auto 0; padding: 0; }
 
-  /* PC: kategori satu baris di samping pencarian, di dalam header */
+  /* PC: kategori satu baris rapi di dalam header.
+     Nama panjang turun ke baris bawah, teks rata tengah, semua kotak ukurannya sama. */
+  header.lk-header { flex-wrap: nowrap; justify-content: center; }
   header.lk-header > .lk-chips.lk-chips {
-    width: auto;
+    display: flex;
     flex: 1 1 auto;
+    flex-wrap: nowrap;
+    width: auto;
     min-width: 0;
     margin: 0;
-    padding: 0 8px;
-    display: flex;
+    padding: 0 16px;
     gap: 6px;
-    overflow-x: auto;
-    justify-content: flex-start;
-    scrollbar-width: none;
+    justify-content: center;
+    overflow: hidden;
   }
   header.lk-header > .lk-chips .chip-kat {
+    flex: 1 1 0;
+    min-width: 0;
     width: auto;
-    flex: 0 0 auto;
-    min-height: 36px;
-    padding: 6px 12px;
-    font-size: 13px;
-    white-space: nowrap;
+    height: 52px;
+    min-height: 52px;
+    padding: 4px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.25;
+    white-space: normal;
+    word-break: break-word;
+    overflow: hidden;
   }
 }
 
@@ -46,6 +57,23 @@ header.lk-header { position: sticky; top: 0; z-index: 60; justify-content: space
   .hg-ticker.hg-ticker .hg-label { align-self: flex-start; }
   .hg-ticker.hg-ticker .hg-lintasan { flex: none; width: 100%; }
 }
+
+/* Tombol pencarian melayang: bulat, bisa digeser di layar */
+.cari-melayang {
+  position: fixed;
+  right: 16px;
+  bottom: 96px;
+  z-index: 70;
+}
+.cari-melayang .cari-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  box-shadow: 0 10px 24px rgba(95, 63, 200, 0.28);
+  cursor: grab;
+  touch-action: none;
+}
+.cari-melayang .cari-btn:active { cursor: grabbing; }
 
 /* Ikon beranda dan kategori di header HP, di sebelah ikon pencarian */
 .hdr-ikon {

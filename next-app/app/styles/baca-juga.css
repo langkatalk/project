@@ -380,3 +380,21 @@
   box-shadow: 0 6px 16px rgba(90, 47, 207, 0.25);
 }
 .chip-kat:hover { transform: translateY(-1px); }
+/* ===== Kategori: pil berderet dan dibungkus, tidak memanjang penuh ===== */
+.lk-chips {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  grid-template-columns: none !important;
+  gap: 8px !important;
+  padding: 10px 12px !important;
+}
+.lk-chips .chip-kat {
+  width: auto !important;
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  padding: 7px 14px !important;
+  border-radius: 999px !important;
+  font-size: 13px !important;
+  white-space: nowrap;
+}

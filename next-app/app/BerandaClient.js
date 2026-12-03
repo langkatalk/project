@@ -8,7 +8,7 @@ import { getSupabase } from '../lib/supabase';
 import { terbitQuery, ambilFotoPenulis, tanggalIndo, UKURAN } from '../lib/berita';
 import BreakingSlider from './components/BreakingSlider';
 import AdSlot from './components/AdSlot';
-import Cari from './components/Cari';
+import CariMelayang from './components/CariMelayang';
 import Komentar from './components/Komentar';
 import MenuHp from './components/MenuHp';
 import './components/beranda-atas.css';
@@ -348,12 +348,11 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAw
                   <header className="lk-header">
         <span className="lk-kiri">
           <MenuHp bagian="beranda" onPilih={pilihKategori} />
-          <Cari />
           <button type="button" className="kat-hp-btn" onClick={() => setMenuKat(true)}>Kategori</button>
         </span>
         <nav className="lk-chips" aria-label="Kategori berita">
           {[{ nama: 'Semua', nilai: '' }]
-            .concat(kategori.map((n) => ({ nama: n, nilai: n })))
+            .concat(kategori.map((n) => ({ nama: n.split(' dan ')[0], nilai: n })))
             .concat([{ nama: 'Disimpan', nilai: '__simpan' }])
             .map((p) => (
               <button
@@ -384,7 +383,7 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAw
             </div>
             <div className="kat-pop-isi">
               {[{ nama: 'Semua', nilai: '' }]
-                .concat(kategori.map((n) => ({ nama: n, nilai: n })))
+                .concat(kategori.map((n) => ({ nama: n.split(' dan ')[0], nilai: n })))
                 .concat([{ nama: 'Disimpan', nilai: '__simpan' }])
                 .map((p) => (
                   <button
@@ -497,7 +496,8 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAw
       </div>
 
       {/* Panel komentar */}
-      <Komentar
+      <CariMelayang />
+<Komentar
         id={komenId}
         onTutup={() => setKomenId(null)}
         onToast={tampilkan}

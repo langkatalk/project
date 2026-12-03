@@ -363,6 +363,7 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAw
                 onClick={() => pilihKategori(p.nilai)}
               >
                 {p.nama}
+                  </button>
             ))}
         </nav>
       </header>

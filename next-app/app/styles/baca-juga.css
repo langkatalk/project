@@ -1,3 +1,342 @@
+/* ===== Kartu "Baca juga" di dalam isi berita ===== */
+.bc-tubuh .lk-baca-juga {
+  margin: 1.4em 0;
+}
+.bc-tubuh .lk-baca-juga a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid #ECE8FF;
+  border-radius: 14px;
+  background: #fff;
+  text-decoration: none;
+  color: #1d1640;
+}
+.bc-tubuh .lk-baca-juga img {
+  width: 96px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex-shrink: 0;
+  margin: 0;
+}
+.bc-tubuh .lk-bj-label {
+  display: block;
+  font: 700 12px 'Plus Jakarta Sans', sans-serif;
+  color: #7c3aed;
+  margin-bottom: 2px;
+}
+.bc-tubuh .lk-bj-judul {
+  display: block;
+  font: 700 15px/1.4 'Plus Jakarta Sans', sans-serif;
+  color: #1d1640;
+}
+/* ===== Logo di bawah panel header ===== */
+.bt-logo {
+  display: block;
+  text-align: center;
+  padding: 14px 16px 6px;
+}
+.bt-logo img {
+  display: inline-block;
+  height: 64px;
+  width: auto;
+}
+/* ===== Header: tombol Masuk tetap di kanan ===== */
+.bt-kanan {
+  grid-column: 3;
+}
+
+/* ===== Isi berita: lebar penuh, sejajar dengan judul dan gambar ===== */
+.bc-tubuh {
+  max-width: none;
+  padding: 0 15px;
+  text-align: justify;
+  hyphens: auto;
+}
+/* ===== Berita terpopuler: peringkat 1-10, tanpa scroll ===== */
+.bt-samping {
+  max-height: none;
+  overflow: visible;
+}
+.bt-populer {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: populer;
+}
+.bt-populer li {
+  counter-increment: populer;
+  position: relative;
+  padding-left: 34px;
+}
+.bt-populer li::before {
+  content: counter(populer);
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 800 18px 'Sora', sans-serif;
+  color: #7c3aed;
+}
+/* ===== Tombol Beranda dan Kategori di header ===== */
+.bt-ikon-home {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #E4DEFF;
+  color: #1d1640;
+  transition: background .15s;
+}
+.bt-ikon-home:hover { background: #F3F0FF; }
+
+.bt-tombol-kat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid #E4DEFF;
+  background: #fff;
+  color: #1d1640;
+  font: 700 14px 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  list-style: none;
+  transition: background .15s;
+}
+.bt-tombol-kat::-webkit-details-marker { display: none; }
+.bt-tombol-kat:hover { background: #F3F0FF; }
+.bt-chev { transition: transform .2s; }
+.bt-kat[open] .bt-chev { transform: rotate(180deg); }
+/* ===== Pencarian: tampilan modern ===== */
+.cari-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  border: 1px solid #E4DEFF;
+  background: #fff;
+  color: #1d1640;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background .15s;
+}
+.cari-btn:hover { background: #F3F0FF; }
+
+.cari-kaca {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 14px;
+  background: rgba(255,255,255,.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid #ECE8FF;
+  border-radius: 22px;
+  box-shadow: 0 18px 40px rgba(45,30,110,.14);
+}
+
+.cari-baris {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 6px 0 16px;
+  background: #F6F4FF;
+  border: 1.5px solid #E4DEFF;
+  border-radius: 16px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.cari-baris:focus-within {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 4px rgba(124,58,237,.15);
+}
+
+.cari-baris input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: 500 16px 'Plus Jakarta Sans', sans-serif;
+  color: #1d1640;
+  outline: none;
+  box-shadow: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.cari-baris input::placeholder { color: #8b86a8; }
+.cari-baris input::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+.cari-tutup {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 0;
+  background: #fff;
+  color: #1d1640;
+  font-size: 15px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.cari-tutup:hover { background: #ECE8FF; }
+/* ===== Statistik profil redaksi ===== */
+.rd-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+.rd-stat-kotak {
+  background: #F3F0FF;
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+}
+.rd-stat-kotak b {
+  display: block;
+  font: 800 22px/1 'Sora', sans-serif;
+  color: #1d1640;
+}
+.rd-stat-kotak span {
+  font-size: 12.5px;
+  color: #6b7280;
+}
+@media (max-width: 600px) {
+  .rd-stat-grid { grid-template-columns: 1fr; }
+}
+/* ===== Tombol halaman LPSE ===== */
+.lk-pagi {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.lk-pagi .lk-info {
+  font: 600 13px 'Plus Jakarta Sans', sans-serif;
+  color: #5b5478;
+  white-space: nowrap;
+}
+.lk-pagi .lk-tombol {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid #E4DEFF;
+  background: #fff;
+  color: #1d1640;
+  font: 700 13px 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+}
+.lk-pagi .lk-tombol:hover:not(:disabled) { background: #F3F0FF; }
+.lk-pagi .lk-tombol:disabled { opacity: .45; cursor: not-allowed; }
+/* ===== Judul paket LPSE: lebih kecil, maksimal 5 baris ===== */
+.lk-grid .lk-kartu .lk-kartu-judul {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 17px;
+  line-height: 1.18;
+}
+@media (max-width: 640px) {
+  .lk-grid .lk-kartu .lk-kartu-judul {
+    font-size: 15px;
+    line-height: 1.2;
+  }
+}
+/* ===== Nama dan alamat pemenang di kartu LPSE ===== */
+.lk-grid .lk-kartu .lk-kartu-pemenang {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #ECE8FF;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.lk-grid .lk-kartu .lk-kartu-pemenang b {
+  font-weight: 700;
+  color: #1d1640;
+}
+.lk-grid .lk-kartu .lk-kartu-pemenang small {
+  color: #6b7280;
+  font-size: 12px;
+}
+/* ===== Jendela kaca: komentar dan bagikan ===== */
+.bi-latar {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(22, 17, 51, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.bi-kaca {
+  width: 100%;
+  max-width: 560px;
+  max-height: 86vh;
+  overflow: auto;
+  padding: 20px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 24px 60px rgba(45, 30, 110, 0.25);
+}
+.bi-kecil { max-width: 380px; }
+.bi-atas { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.bi-atas h2 { font: 800 18px 'Sora', sans-serif; margin: 0; color: #161133; }
+.bi-tutup {
+  width: 36px; height: 36px; border-radius: 12px; border: 0;
+  background: #F3F0FF; color: #161133; cursor: pointer; font-size: 15px;
+}
+.bi-daftar { max-height: 280px; overflow: auto; margin-bottom: 12px; }
+.bi-bagi { display: grid; gap: 10px; }
+.bi-bagi button {
+  min-height: 46px; border-radius: 14px; border: 1px solid #E4DEFF;
+  background: #fff; color: #1d1640; font: 700 14px 'Plus Jakarta Sans', sans-serif; cursor: pointer;
+}
+.bi-bagi button:hover { background: #F3F0FF; }
+/* ===== Kartu Overview yang bisa diklik ===== */
+.ov-kartu-klik {
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+}
+.ov-kartu-klik:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(95, 63, 200, 0.14); }
+/* ===== Tombol hapus kartu LPSE (Direktur) dan status tender gagal ===== */
+.lk-kartu-wrap { position: relative; }
+.lk-hapus {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 0;
+  background: #dc2626;
+  color: #fff;
+  font-size: 12px;
+  line-height: 24px;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35);
+}
+.lk-hapus:hover { background: #b91c1c; }
+.lk-status.gagal { color: #b91c1c; background: #FEE2E2; }
 /* ===== Header tetap dan kategori dibungkus (tanpa geser) ===== */
 .lk-header {
   position: sticky;

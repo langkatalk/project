@@ -139,6 +139,7 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAw
   const [akun, setAkun] = useState(null); // null | 'tamu' | { inisial, foto }
   const [sosmed, setSosmed] = useState(null);
   const [komenId, setKomenId] = useState(null); // id berita yang panel komentarnya terbuka
+    const [menuKat, setMenuKat] = useState(false);
 
   // Nilai yang dibaca di dalam fungsi async (menghindari data lama)
   const filterRef = useRef(filterAwal);
@@ -344,11 +345,14 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAw
 
   return (
     <>
-      <header className="lk-header">
+            <header className="lk-header">
         <span className="lk-kiri">
           <MenuHp bagian="beranda" onPilih={pilihKategori} />
           <Cari />
         </span>
+        <button type="button" className="kat-hp-btn" onClick={() => setMenuKat(true)}>
+          Kategori
+        </button>
       </header>
       <div className="lk-logo-besar">
         <a href="/">
@@ -371,7 +375,33 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAw
           ))}
       </nav>
       {ticker}
-      {ticker}
+
+      {menuKat && (
+        <div className="bi-latar" role="dialog" aria-modal="true" aria-label="Semua kategori"
+          onClick={(e) => { if (e.target === e.currentTarget) setMenuKat(false); }}>
+          <div className="bi-kaca">
+            <div className="bi-atas">
+              <h2>Kategori</h2>
+              <button type="button" className="bi-tutup" onClick={() => setMenuKat(false)} aria-label="Tutup">✕</button>
+            </div>
+            <div className="kat-pop-isi">
+              {[{ nama: 'Semua', nilai: '' }]
+                .concat(kategori.map((n) => ({ nama: n, nilai: n })))
+                .concat([{ nama: 'Disimpan', nilai: '__simpan' }])
+                .map((p) => (
+                  <button
+                    key={p.nilai}
+                    type="button"
+                    className={'chip-kat' + (p.nilai === filter ? ' on' : '')}
+                    onClick={() => { setMenuKat(false); pilihKategori(p.nilai); }}
+                  >
+                    {p.nama}
+                  </button>
+                ))}
+            </div>
+          </div>
+        </div>
+      )}
         
       <BreakingSlider />
       <div hidden={filter !== ''}>{zona}</div>

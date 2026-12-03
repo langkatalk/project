@@ -350,17 +350,7 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAw
           <Cari />
           <MenuHp bagian="kategori" kategori={kategori} filter={filter} onPilih={pilihKategori} />
         </span>
-        <span id="headerAkun">
-          {akun === 'tamu' && <a className="btn btn-utama btn-kecil" href="/redaksi">Masuk</a>}
-          {akun && akun !== 'tamu' && (
-            <>
-              <a className="btn btn-utama btn-kecil" href="/redaksi">Ruang Redaksi</a>
-              <a className="lk-avatar" href="/profil" title="Akun saya">
-                {akun.foto ? <img src={akun.foto} alt="" /> : akun.inisial}
-              </a>
-            </>
-          )}
-        </span>
+
       </header>
       <div className="lk-logo-besar">
         <a href="/">

@@ -349,6 +349,7 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAw
         <span className="lk-kiri">
           <MenuHp bagian="beranda" onPilih={pilihKategori} />
           <Cari />
+          <button type="button" className="kat-hp-btn" onClick={() => setMenuKat(true)}>Kategori</button>
         </span>
         <nav className="lk-chips" aria-label="Kategori berita">
           {[{ nama: 'Semua', nilai: '' }]
@@ -362,10 +363,8 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAw
                 onClick={() => pilihKategori(p.nilai)}
               >
                 {p.nama}
-              </button>
             ))}
         </nav>
-        <button type="button" className="kat-hp-btn" onClick={() => setMenuKat(true)}>Kategori</button>
       </header>
       <div className="lk-logo-besar">
         <a href="/">

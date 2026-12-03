@@ -345,32 +345,32 @@ export default function BerandaClient({ awal, peta: petaAwal, kategori, filterAw
   return (
     <>
       <header className="lk-header">
-        <div className="lk-header-baris">
-          <span className="lk-kiri">
-            <MenuHp bagian="beranda" onPilih={pilihKategori} />
-            <Cari />
-          </span>
-          <a className="lk-header-logo" href="/">
-            <img src="/logo-landscape.png" alt="Langkatalk, Menghubungkan Cerita Langkat" width={180} height={48} />
-          </a>
-          <span className="lk-kanan" />
-        </div>
-        <nav className="lk-chips" aria-label="Kategori berita">
-          {[{ nama: 'Semua', nilai: '' }]
-            .concat(kategori.map((n) => ({ nama: n, nilai: n })))
-            .concat([{ nama: 'Disimpan', nilai: '__simpan' }])
-            .map((p) => (
-              <button
-                key={p.nilai}
-                type="button"
-                className={'chip-kat' + (p.nilai === filter ? ' on' : '')}
-                onClick={() => pilihKategori(p.nilai)}
-              >
-                {p.nama}
-              </button>
-            ))}
-        </nav>
+        <span className="lk-kiri">
+          <MenuHp bagian="beranda" onPilih={pilihKategori} />
+          <Cari />
+        </span>
       </header>
+      <div className="lk-logo-besar">
+        <a href="/">
+          <img src="/logo-landscape.png" alt="Langkatalk, Menghubungkan Cerita Langkat" width={1200} height={400} />
+        </a>
+      </div>
+      <nav className="lk-chips" aria-label="Kategori berita">
+        {[{ nama: 'Semua', nilai: '' }]
+          .concat(kategori.map((n) => ({ nama: n, nilai: n })))
+          .concat([{ nama: 'Disimpan', nilai: '__simpan' }])
+          .map((p) => (
+            <button
+              key={p.nilai}
+              type="button"
+              className={'chip-kat' + (p.nilai === filter ? ' on' : '')}
+              onClick={() => pilihKategori(p.nilai)}
+            >
+              {p.nama}
+            </button>
+          ))}
+      </nav>
+      {ticker}
       {ticker}
         
       <BreakingSlider />

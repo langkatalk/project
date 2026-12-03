@@ -59,6 +59,12 @@ header.lk-header { position: sticky; top: 0; z-index: 60; justify-content: space
 }
 
 /* Tombol pencarian melayang: bulat, bisa digeser di layar */
+@media (min-width: 1024px) {
+  .cari-hp { display: none; }
+}
+@media (max-width: 1023px) {
+  .cari-melayang { display: none; }
+}
 .cari-melayang {
   position: fixed;
   right: 16px;
